@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TVC Class Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a calm, practical teacher's register – quick to scan between classes.
+   IDEA: the TVC course book + register: green cover, orange speech-bubble ticks.
+   PICTURE: the batch's 128-class path – progress bars, tick rows, the next class card.
+   COLOUR and TYPE: brand green #0a3d2a, brand orange #ff6a00, white paper; Outfit titles, Inter text.
+   LAYOUT: green top band, tabs, one column of cards; slides open full-screen. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f6f4,#0c1411);--card:light-dark(#ffffff,#14201b);--ink:light-dark(#14201a,#e7efe9);--mut:light-dark(#5b6b62,#9db0a5);
+--line:light-dark(#dfe7e2,#25342d);--g:#0a3d2a;--g2:light-dark(#0f5a3d,#3fbf86);--gs:light-dark(#e3f0e8,#173327);--o:#ff6a00;--os:light-dark(#fff0e5,#3a2413);
+--red:light-dark(#c62828,#ff7b7b);--rs:light-dark(#fdeaea,#3b1d1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Outfit,Inter,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--g);color:#fff;padding:12px max(4vw,14px) 0}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand img{width:44px;height:44px;border-radius:12px;background:#fff;flex:none}
+.brand b{font:700 19px/1.1 Outfit,sans-serif;display:block}
+.brand small{opacity:.8;font-size:13px}
+.brand .sp{flex:1}
+.sync{font-size:12.5px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.12);white-space:nowrap}
+.sync.err{background:#7a2a12}
+.nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
+.nav button{flex:none;background:none;border:0;color:#d5e7dc;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap;min-height:44px}
+.nav button.on{background:var(--bg);color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;min-height:42px;font-weight:600}
+.btn.pri{background:var(--o);border-color:var(--o);color:#fff}
+.btn.grn{background:var(--g2);border-color:var(--g2);color:light-dark(#fff,#062016)}
+.btn.ghost{background:none}
+.btn.warn{color:var(--red);border-color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.inp{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+textarea.inp{min-height:90px;resize:vertical}
+label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+.bar{height:8px;background:var(--gs);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g2);border-radius:99px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--gs);color:var(--g2);white-space:nowrap}
+.pill.o{background:var(--os);color:light-dark(#b34700,#ffb27a)}
+.pill.r{background:var(--rs);color:var(--red)}
+.empty{text-align:center;padding:40px 16px}
+</style>
+<header class="top">
+  <div class="brand">
+    <img alt="The Verbal Company logo" src="data:image/png;base64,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">
+    <div><b>The Verbal Company</b><small>8-month class tracker</small></div>
+    <span class="sp"></span>
+    <span class="sync" id="sync">Saved on this device</span>
+  </div>
+  <nav class="nav" id="nav">
+    <button data-v="batches" class="on">Batches</button>
+    <button data-v="plans">Lesson plans</button>
+    <button data-v="settings">Backup &amp; settings</button>
+  </nav>
+</header>
+
+<style>
+.bhead{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.bhead h1{font-size:clamp(26px,4vw,36px)}
+.back{background:none;border:0;color:var(--g2);font-weight:600;padding:6px 0;min-height:36px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:14px 0 16px;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;border:0;background:none;padding:10px 12px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap;min-height:44px}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--o)}
+.big{font:700 clamp(30px,5vw,44px)/1 Outfit,sans-serif}
+.next{background:var(--g);color:#fff;border:0}
+.next .mut{color:#bfd8c9}
+.next .btn:not(.pri):not(.grn){background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+.next h2{font-size:clamp(22px,3.2vw,30px);margin:6px 0 10px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center;cursor:pointer}
+.mrow:last-child{border:0}
+.mrow .bar{grid-column:1/-1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font-weight:600;min-height:40px}
+.chip.on{background:var(--g);border-color:var(--g);color:#fff}
+details.mon{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+details.mon>summary{list-style:none;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;cursor:pointer}
+details.mon>summary::-webkit-details-marker{display:none}
+.mnum{width:44px;height:44px;border-radius:12px;background:var(--g);color:#fff;display:grid;place-items:center;font:700 20px Outfit,sans-serif}
+.wk{padding:10px 16px 4px;font-weight:700;font-family:Outfit,sans-serif;border-top:1px solid var(--line);background:var(--gs)}
+.wk span{font-weight:500;color:var(--mut);font-family:Inter,sans-serif}
+.cls{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px 16px;border-top:1px solid var(--line)}
+.cls.done .ttl{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--line)}
+.tick{width:40px;height:40px;border-radius:12px;border:2px solid var(--g2);background:none;display:grid;place-items:center;color:#fff;padding:0}
+.tick.on{background:var(--g2)}
+.tick svg{width:22px;height:22px}
+.ttl{font-weight:600}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 8px;font-size:13px;color:var(--mut)}
+.att{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.st{min-width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:13px;padding:0 8px}
+.st.p{background:var(--g2);border-color:var(--g2);color:light-dark(#fff,#062016)}
+.st.a{background:var(--rs);border-color:var(--red);color:var(--red)}
+.cls .acts{margin-left:auto;display:flex;gap:6px}
+.cls .acts .btn{min-height:36px;padding:6px 12px}
+</style>
+
+<main id="app"></main>
+
+<style>
+.ovl{position:fixed;inset:0;background:rgba(5,20,14,.55);display:none;z-index:20}
+.ovl.on{display:block}
+.drawer{position:absolute;right:0;top:0;bottom:0;width:min(760px,100%);background:var(--bg);overflow-y:auto;box-shadow:-10px 0 40px rgba(0,0,0,.25)}
+.dh{position:sticky;top:0;background:var(--g);color:#fff;padding:14px 18px;display:flex;gap:10px;align-items:flex-start;z-index:2}
+.dh h2{font-size:21px;flex:1}
+.dh .mut{color:#bfd8c9}
+.x{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:10px;width:44px;height:44px;font-size:22px;flex:none}
+.pl{padding:16px 18px 50px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.sec h3{font-size:16px;color:var(--g2);margin-bottom:6px}
+.sec ul,.sec ol{margin:4px 0;padding-left:20px}
+.sec li{margin:3px 0}
+.flow li b{white-space:nowrap}
+.wd{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px}
+.wd div{background:var(--gs);border-radius:10px;padding:8px 10px}
+.wd b{display:block}
+.act{border-left:4px solid var(--o);padding:8px 12px;background:var(--os);border-radius:0 10px 10px 0;margin:8px 0}
+.wrong{color:var(--red);text-decoration:line-through}
+.right{color:var(--g2);font-weight:600}
+table.t{width:100%;border-collapse:collapse}
+table.t th,table.t td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.t th{font-size:13px;color:var(--mut)}
+.mk{width:76px;text-align:right;min-height:40px;padding:6px 8px}
+.dl{font-size:12px;margin-left:6px;white-space:nowrap}
+.up{color:var(--g2)}.dn{color:var(--red)}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{width:56px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.days button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--g);color:#fff;padding:10px 16px;border-radius:12px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}
+.cls .acts{margin-left:0}}
+</style>
+<div class="ovl" id="ovl"><div class="drawer" id="drawer"></div></div>
+
+<style>
+.show{position:fixed;inset:0;background:#06140e;z-index:40;display:none;flex-direction:column}
+.show.on{display:flex}
+.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.deck:focus,.deck:focus-visible{outline:none}
+.sl{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;padding:14px}
+.card16{width:min(100%,calc((100vh - 90px)*16/9));aspect-ratio:16/9;background:#fff;color:#14201a;border-radius:14px;container-type:inline-size;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:5cqw 6cqw 4cqw}
+.card16 .lb{font:600 1.6cqw/1.2 Inter,sans-serif;color:#b34700;letter-spacing:.01em}
+.card16 h2{font:700 4.3cqw/1.08 Outfit,sans-serif;color:#0a3d2a;margin:1cqw 0 2.4cqw}
+.card16 .bd{font-size:2.35cqw;line-height:1.42;flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:safe center;padding-bottom:3cqw}
+.card16 .cols{columns:2;column-gap:4cqw}.card16 .cols li{margin:0 0 1cqw;break-inside:avoid}
+.card16 ul{margin:0;padding-left:3cqw}.card16 li{margin:.7cqw 0}
+.card16 .ft{position:absolute;left:6cqw;right:6cqw;bottom:2.2cqw;display:flex;justify-content:space-between;font-size:1.3cqw;color:#7b8a81}
+.card16 .ft img{height:2.6cqw}
+.card16.cov{background:#0a3d2a;color:#fff;justify-content:center}
+.card16.cov h2{color:#fff;font-size:5.6cqw;max-width:80%}
+.card16.cov .lb{color:#ffb27a;font-size:2cqw}
+.card16.cov .bd{flex:none;color:#cfe3d6;font-size:2.3cqw}
+.card16.cov .bub{position:absolute;right:6cqw;top:6cqw;width:12cqw;height:12cqw;border-radius:3cqw;background:#fff;display:grid;place-items:center}
+.card16.cov .bub img{width:9cqw}
+.card16.cov .ft{color:#9fc2ad}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6cqw}
+.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2cqw}.tiles.four span{font-size:1.8cqw;line-height:1.3}.tiles.four>div{padding:1.4cqw 1.6cqw}.tiles.four b{font-size:2.4cqw}
+.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tiles>div{background:#e9f3ed;border-radius:1.4cqw;padding:2cqw 2.2cqw}
+.tiles b{display:block;font:700 2.9cqw/1.15 Outfit,sans-serif;color:#0a3d2a;margin-bottom:.5cqw}
+.tiles span{font-size:2.15cqw;color:#33463c}
+.qt{font:600 3cqw/1.3 Outfit,sans-serif;color:#0a3d2a;border-left:.6cqw solid #ff6a00;padding-left:2cqw;margin:1.6cqw 0}
+.box{background:#fff0e5;border-radius:1.4cqw;padding:2cqw 2.4cqw;margin-top:1.4cqw}
+.card16 .wrong{color:#c62828}.card16 .right{color:#0f5a3d}
+.ctr{display:flex;align-items:center;gap:10px;padding:8px 14px 12px;color:#cfe3d6}
+.ctr button{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;min-width:44px;height:44px;padding:0 14px;font-weight:600}
+.ctr .sp{flex:1;text-align:center;font-size:14px}
+</style>
+<div class="show" id="show" aria-label="Class presentation">
+  <div class="deck" id="deck" tabindex="0"></div>
+  <div class="ctr">
+    <button id="sx" aria-label="Close presentation">✕ Close</button>
+    <button id="sp" aria-label="Previous slide">‹</button>
+    <span class="sp" id="sn"></span>
+    <button id="sn2" aria-label="Next slide">›</button>
+    <button id="sf">Full screen</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* The Verbal Company – 8-month English communication course (128 classes).
+   Each week: topic t, grammar g, rule r, speaking topic sp, vocab v, idioms i, phrasal verbs p,
+   examples ex, common mistakes m, topic activities a[day1..day4], Day 1 homework h1. */
+const MONTHS = [
+  {t:"Foundations & confident introductions", len:"30 seconds – 1 minute"},
+  {t:"The past & storytelling", len:"1–2 minutes"},
+  {t:"Future plans, questions & polite requests", len:"2–3 minutes"},
+  {t:"Experience, change & comparison", len:"3 minutes"},
+  {t:"Modals, conditionals & preferences", len:"3–4 minutes"},
+  {t:"Professional communication", len:"4–5 minutes"},
+  {t:"Advanced fluency & diplomacy", len:"5–7 minutes"},
+  {t:"Mastery: presenting, negotiating & interviewing", len:"7–10 minutes"}
+];
+const WEEKS = [
+{t:"Introductions & personal information",g:"Verb 'to be' (am/is/are) & subject pronouns",
+r:"Use 'am' with I, 'is' with he/she/it and 'are' with you/we/they. Negatives add 'not' (I'm not, he isn't). Questions put the verb first (Are you…? Is she…?).",
+sp:"Introduce yourself: name, role, city and one hobby",
+v:["designation|your job title","colleague|a person you work with","department|a section of an organisation","hometown|the town where you grew up","responsibility|a duty you are in charge of","hobby|an activity you enjoy in free time"],
+i:["break the ice|start a conversation in a relaxed way","a people person|someone who enjoys being with others","on the same page|in agreement / understanding the same thing"],
+p:["come from|be born in / originate from","settle in|become comfortable in a new place","get to know|learn about someone over time"],
+ex:["I am a software engineer at Infosys.","She isn't from Mumbai; she is from Pune.","Are you free after the meeting?"],
+m:["Dropping the verb: 'He very busy' → 'He is very busy'","'Myself Rahul' → 'I am Rahul' / 'My name is Rahul'","'I am having two brothers' → 'I have two brothers'"],
+a:["Name-chain icebreaker: each student says 'I am ___, I am a ___', then repeats the previous student's details using he/she is.","Networking mixer: meet a new colleague at a company event – break the ice, ask where they come from and how they're settling in.","Visiting-card talk: draw a quick visiting card (name, designation, department, hobby) and introduce yourself from it – stand tall, keep eye contact, smile.","Spot-the-error race: 10 introduction sentences with 'Myself…' and missing verbs; teams correct them fastest."],
+h1:"Write 8 sentences introducing yourself and one family member with am/is/are – include 2 negatives and 2 questions."},
+
+{t:"Daily routines & work habits",g:"Present simple + adverbs of frequency",
+r:"Use present simple for habits and facts. Add -s/-es with he/she/it (she works). Negatives and questions use do/does (He doesn't drive. Do you…?). Adverbs of frequency (always, usually, often, sometimes, rarely, never) go before the main verb but after 'be'.",
+sp:"My typical weekday from morning to night",
+v:["commute|travel regularly between home and work","deadline|the latest time to finish something","routine|the usual order in which you do things","shift|a fixed period of work","punctual|always on time","workload|the amount of work you have to do"],
+i:["an early bird|someone who gets up early","call it a day|stop working for the day","burn the midnight oil|work late into the night"],
+p:["wake up|stop sleeping","log in|enter a system with your ID","wind down|relax after a busy time"],
+ex:["I usually log in at 9:30 and check my emails first.","She never misses a deadline.","Does your team work on Saturdays?"],
+m:["'He work in HR' → 'He works in HR'","'I go always to gym' → 'I always go to the gym'","'Do she like coffee?' → 'Does she like coffee?'"],
+a:["Frequency survey: students ask 'How often do you…?' and place each answer on an always → never line on the board.","Routine swap: two colleagues compare work schedules over tea, using 'call it a day' and 'wind down'.","Clock talk: draw a 24-hour clock with 6 activities and talk through it – practise pace and pauses.","Adverb placement auction: bid on sentences that may be wrong; the team with most correct sentences wins."],
+h1:"Write your routine for one working day in 10 sentences with at least 5 adverbs of frequency."},
+
+{t:"Talking about current work & projects",g:"Present continuous (now & temporary situations)",
+r:"Use am/is/are + -ing for actions happening now or temporary situations (I'm working on a new app this month). Stative verbs (know, like, want, need, believe) usually don't take -ing.",
+sp:"What I'm working on these days",
+v:["project|a planned piece of work with a goal","client|a person or company you work for","update|the latest information on something","milestone|an important stage in a project","stakeholder|a person with an interest in a project","priority|the most important thing to do first"],
+i:["on the back burner|delayed / low priority for now","up to my ears|extremely busy","in the pipeline|being planned or developed"],
+p:["work on|spend time making or improving something","follow up|check or act on something later","catch up|get updated / reach the same point"],
+ex:["I'm working on a payment app for a bank client.","We're hiring two developers this quarter.","Is your team following up with the vendor?"],
+m:["'I am knowing him' → 'I know him'","'She working now' → 'She is working now'","'I am work on it' → 'I am working on it'"],
+a:["Mime & guess: one student mimes an office action, others guess – 'You're typing an email!'","Daily stand-up: each student gives a 1-minute stand-up (yesterday / today / blockers) using 'in the pipeline' and 'follow up'.","Project poster: sketch a project in 4 boxes (goal, team, progress, next step) and present it standing, using gestures to show each stage.","Status-update email: write a 5-line project update to your manager; a partner checks every present continuous verb."],
+h1:"Describe 5 things happening in your office right now and 3 temporary situations this month."},
+
+{t:"Describing people, places & your workplace",g:"There is / there are, adjectives & articles (a/an/the)",
+r:"Use 'there is' with singular or uncountable nouns and 'there are' with plurals. Adjectives come before nouns (a busy office). Use a/an for first mention or any one, and 'the' for something specific or already known.",
+sp:"Describe your city or office to a visitor",
+v:["spacious|having lots of space","crowded|full of people","cafeteria|a self-service canteen","landmark|a famous, easy-to-recognise place","neighbourhood|the area around your home","reception|the front desk of an office or hotel"],
+i:["a stone's throw away|very close","the heart of the city|the central, busiest part","a second home|a place where you feel very comfortable"],
+p:["show around|give someone a tour","get around|travel from place to place","drop by|visit briefly without planning"],
+ex:["There is a small cafeteria on the third floor.","There are two famous landmarks near my office.","The metro station is a stone's throw away from our office."],
+m:["'There have many shops' → 'There are many shops'","'He is engineer' → 'He is an engineer'","'a office' → 'an office'"],
+a:["Picture difference: pairs describe two office pictures without showing them and find 5 differences using there is / there are.","Office tour: show a new joiner around your office using 'show around' and 'a stone's throw away'.","Tour-guide talk: describe your city as a guide to a visitor – use open palms and move across the room to 'walk' the tour.","Month 1 written test (grammar & vocabulary) followed by a 1-minute self-introduction and city description per student."],
+h1:"Describe your workplace in 8 sentences with there is / there are and at least 6 adjectives; underline every article."},
+
+{t:"Weekends & recent events",g:"Past simple – regular verbs",
+r:"Add -ed for finished past actions (worked, visited). Spelling: stop → stopped, study → studied. Negatives and questions use did + base verb (I didn't watch. Did you go?). Use past time markers: yesterday, last weekend, two days ago.",
+sp:"What I did last weekend",
+v:["relaxed|calm and free from stress","errand|a short trip to do a task","outing|a short trip for fun","get-together|an informal meeting of friends or family","exhausted|very tired","memorable|worth remembering"],
+i:["paint the town red|go out and celebrate","a lazy Sunday|a slow, relaxing day","time flies|time passes very quickly"],
+p:["hang out|spend time casually with friends","chill out|relax completely","check out|look at something interesting"],
+ex:["I visited my grandparents last Saturday.","We didn't watch the match; we played cricket instead.","Did you check out the new café?"],
+m:["'I did not went' → 'I did not go'","'Yesterday I watch a movie' → 'Yesterday I watched a movie'","Saying 'walk-ed' as two syllables → /wɔːkt/"],
+a:["-ed sound sort: sort verbs into /t/, /d/ and /ɪd/ boxes and say them aloud.","Monday small talk: role-play the coffee-machine chat 'How was your weekend?' with three follow-up questions.","Photo story: describe one photo from last weekend with time markers; vary your voice to show excitement.","Weekend diary: write a 6-line diary entry; a partner circles every past verb."],
+h1:"Write 10 sentences about last week – 5 positive, 3 negative and 2 questions – with regular verbs."},
+
+{t:"Telling stories & experiences",g:"Past simple – irregular verbs & time sequencers",
+r:"Many common verbs are irregular (go → went, see → saw, take → took, buy → bought) – learn them in groups. Order a story with sequencers: first, then, after that, suddenly, finally.",
+sp:"A memorable trip or a funny incident",
+v:["journey|travelling from one place to another","itinerary|a plan for a trip","scenic|having beautiful views","hilarious|extremely funny","incident|something that happens, often unusual","souvenir|something you buy to remember a place"],
+i:["off the beaten track|away from popular tourist places","laugh your head off|laugh a lot","once in a blue moon|very rarely"],
+p:["set off|start a journey","turn out|happen in a particular way in the end","run into|meet someone by chance"],
+ex:["We set off early and reached Manali by evening.","Suddenly, the bus broke down in the middle of nowhere.","It turned out to be the best trip of my life."],
+m:["'I goed' → 'I went'","'We buyed souvenirs' → 'We bought souvenirs'","'Firstly we reached, then after we ate' → 'First we arrived, and then we ate'"],
+a:["Irregular verb snap: flash cards with base forms; the first to say the past form correctly keeps the card.","Story chain: each student adds one sentence to a travel story using a sequencer plus an idiom or phrasal verb.","Storytelling with pauses: hook → events → ending; pause before the 'suddenly' moment for impact.","Picture sequence: write the story behind 6 pictures with sequencers, then read it aloud with expression."],
+h1:"Learn 30 irregular verbs and write a 10-line story using at least 12 of them."},
+
+{t:"Describing interrupted past actions",g:"Past continuous + past simple (when / while)",
+r:"Use was/were + -ing for an action in progress in the past and past simple for the short action that interrupted it: I was presenting when the power went off. Use 'while' with the longer action and 'when' with the short one.",
+sp:"Describe a day when things went wrong",
+v:["chaos|complete confusion","glitch|a small technical problem","panic|sudden strong fear","backup|a spare copy or plan","frustrated|annoyed because you cannot do something","unexpected|not expected"],
+i:["when it rains, it pours|problems all come together","at the last minute|at the latest possible time","a blessing in disguise|something bad that turns out to be good"],
+p:["break down|stop working (a machine or vehicle)","go off|(power) stop suddenly; (alarm) start ringing","sort out|solve a problem"],
+ex:["I was presenting to the client when my laptop crashed.","While we were waiting for the cab, it started to pour.","The power went off at the last minute, but IT sorted it out."],
+m:["'When I was reaching, he was leaving' → 'When I reached, he was leaving'","'I was knowing the answer' → 'I knew the answer'","'While I reached home…' → 'When I reached home…'"],
+a:["Alibi game: 'What were you doing at 8 pm last night?' – two 'suspects' must give matching stories.","Office crisis call: something broke down; colleagues sort it out using today's idioms.","Bad-day talk: narrate your worst day – let your face and tone move from calm to panic to relief.","Incident report: write what you were doing, what happened and how it was sorted out."],
+h1:"Write 8 sentences joining two actions with 'when' or 'while' about things that went wrong."},
+
+{t:"Past habits & life changes",g:"Used to / would for past habits",
+r:"Use 'used to + base verb' for past habits and states that are no longer true (I used to live in Patna). Use 'would' only for repeated past actions, not states. Negative: didn't use to. Question: Did you use to…?",
+sp:"How my life has changed in the last ten years",
+v:["lifestyle|the way a person lives","adapt|change to suit a new situation","turning point|a time when an important change happens","generation|people born around the same time","nostalgic|happily missing the past","independent|not depending on others"],
+i:["a whole new ball game|a completely different situation","turn over a new leaf|start behaving in a better way","back in the day|in the past"],
+p:["grow up|become an adult","give up|stop a habit","move on|accept a change and continue"],
+ex:["I used to take the bus to college; now I drive to work.","Back in the day, we would play cricket every evening.","Did you use to live in a hostel?"],
+m:["'I am used to play cricket' (past habit) → 'I used to play cricket'","'I would live in Delhi' (a state) → 'I used to live in Delhi'","'Did you used to…?' → 'Did you use to…?'"],
+a:["Then & now chart: two columns (10 years ago / now) for phone, travel, food, work, hobbies and friends.","School reunion: old friends meet after 10 years and talk about how they grew up and moved on.","Life timeline talk: draw a timeline with 3 turning points and walk along it as you speak.","Month 2 written test (past tenses, used to, vocabulary) followed by a 2-minute story per student."],
+h1:"Write 10 sentences comparing your life 10 years ago and now with used to / didn't use to / would."},
+
+{t:"Plans, predictions & decisions",g:"Future: will vs going to",
+r:"Use 'going to' for plans already decided and predictions with evidence (Look at those clouds – it's going to rain). Use 'will' for instant decisions, promises, offers and opinions about the future (I think AI will change many jobs).",
+sp:"My goals for the next two years",
+v:["ambition|a strong wish to achieve something","goal-oriented|focused on achieving goals","upskill|learn new skills for work","certification|an official qualification","promotion|moving up to a higher job","long-term|lasting far into the future"],
+i:["the sky's the limit|there is no limit to what you can achieve","take the plunge|decide to do something bold","in the long run|over a long period of time"],
+p:["look forward to|feel excited about something coming","plan ahead|prepare for the future","go for|try hard to achieve something"],
+ex:["I'm going to complete my PMP certification next year.","I'll help you with the slides – send them to me.","In the long run, I think upskilling will pay off."],
+m:["'I will going to' → 'I am going to'","'I look forward to meet you' → 'I look forward to meeting you'","'Tomorrow I will maybe come' → 'I'll probably come tomorrow'"],
+a:["Fortune teller: predict a partner's future with 'will' and back it with evidence using 'going to'.","Career coffee chat: discuss your plans with a mentor using 'take the plunge' and 'go for'.","Vision talk: 3 goals with why and how – confident posture and a strong closing line.","SMART goals: turn 3 vague goals into SMART goals, then check will / going to with a partner."],
+h1:"Write a 2-year plan: 5 'going to' plans, 3 'will' predictions and 2 promises to yourself."},
+
+{t:"Scheduling, meetings & arrangements",g:"Present continuous & present simple for future",
+r:"Use present continuous for fixed personal arrangements (I'm meeting the client on Friday). Use present simple for timetables and schedules (The webinar starts at 4 pm; the train leaves at 6).",
+sp:"Role-play: fixing a meeting with a busy client",
+v:["availability|the time when you are free","reschedule|change the time of a planned event","agenda|the list of topics for a meeting","slot|a fixed period of time","tentative|not yet confirmed","confirm|make certain"],
+i:["touch base|make brief contact","at short notice|with very little warning","a tight schedule|a very busy timetable"],
+p:["set up|arrange (a meeting)","push back|postpone / delay","pencil in|plan something that may change"],
+ex:["I'm meeting the client at 11 on Thursday.","The quarterly review starts at 3 pm sharp.","Can we push the call back to Friday?"],
+m:["'I will meet him tomorrow' (already arranged) → 'I'm meeting him tomorrow'","'The meeting will start at 4 as per schedule' → 'The meeting starts at 4'","'Let's prepone' – clear in India, but say 'bring forward' with international clients"],
+a:["Diary clash: each student holds a full weekly diary; find a common 1-hour slot by asking 'What are you doing on…?'","Phone call: reschedule a meeting at short notice using 'push back' and 'touch base'.","Client call simulation: fix a meeting while the 'client' (teacher) keeps changing availability – speak clearly as on a video call.","Meeting invite: write a calendar invite with a 30-minute agenda."],
+h1:"Write next week's schedule with 5 arrangements (present continuous) and 3 timetabled events (present simple)."},
+
+{t:"Asking smart questions",g:"Question forms: yes/no, wh- and indirect questions",
+r:"Yes/no questions start with an auxiliary (Do / Is / Can / Have). Wh- questions: wh- word + auxiliary + subject + verb (Where do you work?). Indirect questions are more polite and use statement order: Could you tell me where you work?",
+sp:"Interview a classmate about their career",
+v:["clarify|make something clearer","curious|wanting to know more","elaborate|give more details","insight|a deep understanding","feedback|comments that help you improve","perspective|a point of view"],
+i:["pick someone's brain|ask an expert for ideas","get to the point|talk about the main thing","beat around the bush|avoid the main topic"],
+p:["find out|discover information","ask around|ask several people","figure out|understand or solve"],
+ex:["What made you choose this career?","Could you tell me how the process works?","Do you mind if I pick your brain about marketing?"],
+m:["'Where you are working?' → 'Where are you working?'","'Can you tell me where is the office?' → 'Can you tell me where the office is?'","'You are coming?' in formal speech → 'Are you coming?'"],
+a:["20 questions: guess a profession with yes/no questions only.","Mentor interview: pick a classmate's brain on a skill – nod, paraphrase and ask follow-ups (active listening).","Talk-show host: one student hosts a 2-minute interview, then swap; the host must ask 2 clarifying questions.","Question repair: turn 10 direct questions into polite indirect ones, then write an interview questionnaire."],
+h1:"Write 15 questions you would ask a senior professional – 5 yes/no, 5 wh- and 5 indirect."},
+
+{t:"Requests, permission & offers",g:"Modals: can, could, may, would for polite requests",
+r:"Use can/could to ask for help or permission (could is more polite), may for formal permission (May I come in?), would you mind + -ing for very polite requests, and Shall I…? / I'll… for offers.",
+sp:"Making requests at work: five real situations",
+v:["assistance|help","approval|official permission","convenient|suitable and easy for you","appreciate|be grateful for","urgent|needing immediate action","courteous|polite and respectful"],
+i:["do someone a favour|help someone","go the extra mile|do more than expected","no strings attached|without conditions"],
+p:["help out|help someone","fill in for|do someone's work temporarily","get back to|reply to someone later"],
+ex:["Could you share the report by 5 pm, please?","Would you mind filling in for me at the meeting?","Shall I get back to you after lunch?"],
+m:["'Can you do the needful?' → 'Could you please send the file?'","'Would you mind to help?' → 'Would you mind helping?'","'Kindly revert back' → 'Please reply'"],
+a:["Politeness ladder: rank requests from least to most polite and rewrite the rude ones.","Favour swap: ask 3 classmates for a favour; they accept or decline politely.","Five situations: make requests to a manager, colleague, client, IT and HR – the teacher scores tone and politeness.","Month 3 written test (future forms, questions, modals) followed by a 3-minute role-play per student."],
+h1:"Write 10 polite requests for real work situations, using a different form each time."},
+
+{t:"Life & career experiences",g:"Present perfect (ever, never, already, yet, just)",
+r:"Use have/has + past participle for life experiences up to now (I have worked in two startups). Use ever in questions, never in negatives, already for 'sooner than expected', yet in negatives and questions, just for very recent actions. Don't use finished time words (yesterday, in 2019).",
+sp:"My biggest professional achievement so far",
+v:["achievement|something done successfully","accomplish|complete successfully","recognition|praise for your work","exposure|experience of something new","expertise|special skill or knowledge","challenge|a difficult task"],
+i:["learn the ropes|learn how to do a job","a feather in your cap|an achievement to be proud of","climb the ladder|move up in your career"],
+p:["take on|accept a responsibility","pull off|succeed in something difficult","step up|take more responsibility"],
+ex:["I have led a team of five on two projects.","Have you ever presented to the CEO?","We've just pulled off our biggest launch."],
+m:["'I have done it yesterday' → 'I did it yesterday'","'Did you ever go to Goa?' (life experience) → 'Have you ever been to Goa?'","'I have already went' → 'I have already gone'"],
+a:["Find someone who…: mingle and ask 'Have you ever…?' to complete a 12-box bingo.","Award ceremony: congratulate a colleague on 'a feather in their cap' and ask how they pulled it off.","Achievement talk with STAR (Situation, Task, Action, Result) – 3 minutes, eye contact across the whole room.","LinkedIn post: write a 100-word achievement post; a partner checks present perfect vs past simple."],
+h1:"Write 10 'Have you ever…?' questions and answer each one yourself with a detail."},
+
+{t:"Talking about changes & results",g:"Present perfect vs past simple",
+r:"Use present perfect for changes with a result now or in unfinished time (Sales have increased this year). Use past simple for finished time and stories (Sales increased in March).",
+sp:"How my company or industry has changed recently",
+v:["growth|an increase in size or amount","decline|a decrease","trend|a general direction of change","disruption|a big change caused by something new","automation|using machines or AI to do work","impact|a strong effect"],
+i:["the writing is on the wall|the signs show something bad is coming","keep up with the times|stay modern","a game changer|something that changes a situation completely"],
+p:["go up|increase","go down|decrease","phase out|stop using something gradually"],
+ex:["AI has changed the way we write reports.","The company launched its app in 2022.","Office attendance has gone up since the new policy."],
+m:["'Last year we have grown 20%' → 'Last year we grew 20%'","'Since 2020 sales increased' → 'Since 2020 sales have increased'","'Prices are increased' → 'Prices have increased'"],
+a:["Graph talk: describe simple line graphs with went up / went down (past) and has risen (present perfect).","Quick debate: 'AI is a game changer for my job' – agree or disagree using today's idioms.","Before & after talk: 3 minutes on how your industry has changed, with one data point stressed clearly.","Report paragraph: one past-simple story and one present-perfect result about a change at work."],
+h1:"Find one news story about your industry and write 8 sentences: what happened and what has changed."},
+
+{t:"Duration & ongoing activities",g:"Present perfect continuous (for / since)",
+r:"Use have/has been + -ing for actions that started in the past and are still continuing, focusing on duration (I've been learning guitar for two years). Use 'for' with a period (for 3 months) and 'since' with a starting point (since 2021).",
+sp:"Something I have been doing for a long time",
+v:["consistent|staying the same over time","dedication|commitment to a task","persevere|keep going despite difficulty","progress|movement towards a goal","passion|a strong love for something","discipline|controlled, regular practice"],
+i:["practice makes perfect|doing something often makes you good at it","slow and steady wins the race|steady effort beats rushing","stick to your guns|keep your decision under pressure"],
+p:["keep up|continue at the same level","carry on|continue","build up|increase gradually"],
+ex:["I've been working at TCS since 2019.","She has been practising yoga for six years.","How long have you been learning English?"],
+m:["'I am working here since 2019' → 'I have been working here since 2019'","'since 3 years' → 'for 3 years'","'I have been knowing him for years' → 'I have known him for years'"],
+a:["How-long line-up: students line up by how long they've been doing a hobby, asking 'How long have you been…?'","Habit coach: one student wants to give up; the coach encourages them with 'keep up' and 'slow and steady'.","Passion talk (3 minutes): let your voice rise with enthusiasm; the audience asks 'How long…?' follow-ups.","For / since sprint: teams complete 15 sentences, then each student writes a short profile paragraph."],
+h1:"Write 10 sentences about ongoing things in your life with for / since."},
+
+{t:"Comparing options & giving opinions",g:"Comparatives & superlatives",
+r:"Short adjectives add -er / -est (cheaper, the cheapest); long ones use more / most (more flexible, the most flexible). Irregular: good – better – best, bad – worse – worst. Use 'than' after comparatives and 'as … as' for equality.",
+sp:"Work from home vs office: which is better?",
+v:["flexible|able to change easily","productive|achieving a lot","convenient|easy and useful","drawback|a disadvantage","collaboration|working together","work-life balance|a healthy split between work and personal life"],
+i:["the best of both worlds|the benefits of two different things","six of one, half a dozen of the other|two options are about equal","the pros and cons|advantages and disadvantages"],
+p:["weigh up|consider carefully","stand out|be noticeably better","go with|choose"],
+ex:["Working from home is more convenient than commuting.","Hybrid work gives you the best of both worlds.","This is the most productive team I've worked with."],
+m:["'more better' → 'better'","'He is elder than me' → 'He is older than me'","'most cheapest' → 'cheapest'"],
+a:["Product face-off: compare two phones or laptops on price, speed and design.","Decision meeting: the team weighs up two vendors and goes with one, using pros-and-cons language.","Opinion speech (3 minutes) with PREP: Point, Reason, Example, Point.","Month 4 written test (perfect tenses, comparisons) followed by a 3-minute opinion talk per student."],
+h1:"Compare two cities, companies or products in 10 sentences: 4 comparatives, 3 superlatives, 3 as … as."},
+
+{t:"Advice, rules & obligations",g:"should, must, have to, don't have to, mustn't",
+r:"Should = advice. Must = strong obligation from the speaker or written rules. Have to = obligation from outside. Don't have to = not necessary. Mustn't = not allowed.",
+sp:"Advice for a new joiner in your company",
+v:["policy|an official rule of an organisation","compliance|following rules and laws","mandatory|required by the rules","etiquette|rules of polite behaviour","onboarding|welcoming and training new employees","guideline|advice on how to do something"],
+i:["a rule of thumb|a practical general rule","toe the line|follow the rules","when in Rome, do as the Romans do|follow local customs"],
+p:["stick to|follow (a rule or plan)","look out for|be careful about","fit in|be accepted by a group"],
+ex:["You should introduce yourself to the team on day one.","You mustn't share client data on WhatsApp.","You don't have to wear formals on Fridays."],
+m:["'You must to submit' → 'You must submit'","'You don't must' → 'You mustn't' or 'You don't have to'","'He should goes' → 'He should go'"],
+a:["Office rules sort: sort 12 rules into must / mustn't / don't have to / should.","Buddy mentor: advise a nervous new joiner on how to fit in and stick to company policies.","Onboarding welcome talk (3–4 minutes): handle nerves with slow breathing and a strong first line.","Do's & don'ts guide: write a 10-point guide for new joiners."],
+h1:"Write 12 pieces of advice for a new employee using all five modals."},
+
+{t:"Real possibilities & consequences",g:"Zero & first conditional",
+r:"Zero conditional (if + present, present) for general truths: If you heat ice, it melts. First conditional (if + present, will + verb) for real future possibilities: If the client agrees, we'll start on Monday. 'Unless' means 'if not'.",
+sp:"Plan B: what will you do if your main plan fails?",
+v:["contingency|a plan for a possible problem","risk|the chance of something bad happening","consequence|a result of an action","outcome|the final result","alternative|another possible choice","setback|a problem that delays progress"],
+i:["cross that bridge when we come to it|deal with a problem only when it happens","don't put all your eggs in one basket|don't depend on one plan","back to square one|back to the start"],
+p:["fall back on|use as a backup","come up with|think of an idea","fall through|fail to happen"],
+ex:["If the deal falls through, we'll fall back on the old vendor.","If you don't save your work, you lose it.","Unless we hire soon, we'll miss the deadline."],
+m:["'If it will rain, I will stay' → 'If it rains, I will stay'","'Unless you don't study' → 'Unless you study'","'If I will get the job…' → 'If I get the job…'"],
+a:["Conditional chain: 'If I get a bonus, I'll buy a bike. If I buy a bike, I'll…' around the room.","Risk meeting: plan a product launch and come up with contingency plans.","Plan B speech (3–4 minutes): problem → plan B → outcome, argued logically.","Risk register: write 5 risks, each with an if-clause and an action."],
+h1:"Write Plan A and Plan B for one real goal with 8 first-conditional sentences."},
+
+{t:"Imagination & hypothetical situations",g:"Second conditional (if + past, would)",
+r:"Use if + past simple, would + base verb for imaginary or unlikely situations (If I were the CEO, I would…). Use 'were' for all persons in formal English. 'Could' and 'might' can replace 'would'.",
+sp:"If I could change one thing about my city…",
+v:["infrastructure|basic systems such as roads and power","pollution|harmful substances in air or water","sustainable|able to continue without harming the environment","civic|relating to a city or its citizens","initiative|a new plan to solve a problem","congestion|overcrowding, especially traffic"],
+i:["in an ideal world|if everything were perfect","a drop in the ocean|a tiny amount compared with what is needed","pie in the sky|an unrealistic idea"],
+p:["clean up|make clean","cut down on|reduce","bring about|cause to happen"],
+ex:["If I were the mayor, I would build more metro lines.","If people cut down on plastic, our lakes would be cleaner.","In an ideal world, everyone could cycle to work."],
+m:["'If I would have money' → 'If I had money'","'If I was you' (formal) → 'If I were you'","'I will do it if I had time' → 'I would do it if I had time'"],
+a:["What would you do? cards: random situations – you find ₹1 crore, you become invisible for a day…","City council: members propose changes and react with 'That's pie in the sky' or 'That would bring about…'.","Change-my-city speech (3–4 minutes): problem → solution, opened with an emotional hook.","Letter to the editor: 120 words suggesting one change for your city."],
+h1:"Write 10 'If I were…' sentences (CEO, Prime Minister, teacher, mayor, cricket captain…)."},
+
+{t:"Likes, dislikes & preferences",g:"Gerunds vs infinitives",
+r:"Use -ing after enjoy, avoid, mind, finish, suggest, keep and after prepositions (good at speaking). Use to + verb after want, decide, plan, hope, learn, need. Some verbs take both (like, love, start).",
+sp:"My hobbies and what they say about me",
+v:["enthusiast|a person very interested in something","creative|good at making new things","introvert|a quiet person who recharges alone","extrovert|an outgoing, social person","unwind|relax after stress","therapeutic|helping you feel better"],
+i:["my cup of tea|something I like","a jack of all trades|someone who can do many things","in my element|doing what I enjoy and am good at"],
+p:["take up|start a new hobby","get into|become interested in","pick up|learn casually"],
+ex:["I enjoy painting because it's therapeutic.","I've decided to take up swimming this year.","Cooking isn't really my cup of tea."],
+m:["'I enjoy to read' → 'I enjoy reading'","'I am interested to learn' → 'I am interested in learning'","'I look forward to see you' → 'I look forward to seeing you'"],
+a:["Verb pattern bingo: hear a verb, mark -ing or to.","Hobby club mixer: find someone who shares your hobby using 'take up', 'get into', 'my cup of tea'.","Personality talk (3–4 minutes): your hobbies and what they reveal, with one funny personal story.","Month 5 written test (modals, conditionals, gerunds / infinitives) followed by a 4-minute talk per student."],
+h1:"Write a paragraph on 3 hobbies with at least 5 gerunds and 5 infinitives."},
+
+{t:"Processes, reports & how things work",g:"Passive voice (present & past)",
+r:"Use be + past participle when the action matters more than who does it: The data is checked every day. The report was approved yesterday. Add 'by' only when the doer is important.",
+sp:"Explain a process from your job step by step",
+v:["procedure|an official way of doing something","verify|check that something is correct","approve|officially agree to","dispatch|send off","quality check|testing that something meets standards","workflow|the sequence of steps in a process"],
+i:["by the book|exactly following the rules","cut corners|do something badly to save time or money","like clockwork|smoothly and regularly"],
+p:["carry out|perform a task","send off|post / dispatch","hand over|pass responsibility to someone"],
+ex:["Orders are verified and dispatched within 24 hours.","The bug was fixed by the night team.","Every invoice is checked by the book."],
+m:["'The report is wrote' → 'The report is written'","'It was happened' → 'It happened'","'The mail sent yesterday' → 'The mail was sent yesterday'"],
+a:["Process flow: order jumbled steps (making tea, a pizza delivery) and describe them in the passive.","Factory tour: explain to a visiting client how a product is made.","Process presentation (4–5 minutes) with a simple flowchart and signposts: first, next, once that's done.","SOP writing: a 10-step standard operating procedure for a task at work, in the passive."],
+h1:"Change 10 active sentences from your work into passive and write a 6-step process."},
+
+{t:"Reporting conversations & meetings",g:"Reported speech (statements, questions, requests)",
+r:"Move tenses back when reporting the past (She said, 'I am busy' → She said she was busy). Change pronouns and time words (today → that day). Questions: asked if/whether + statement order. Requests: asked/told me to + verb.",
+sp:"Summarise a recent meeting or news story",
+v:["minutes|the written record of a meeting","summarise|give the main points briefly","action item|a task agreed in a meeting","announce|tell people officially","mention|refer to briefly","consensus|general agreement"],
+i:["hear it on the grapevine|hear news informally","in a nutshell|in very few words","straight from the horse's mouth|from the person directly involved"],
+p:["point out|draw attention to a fact","bring up|start talking about a topic","sum up|summarise"],
+ex:["The manager said the launch would be postponed.","She asked whether we had finished testing.","In a nutshell, the client told us to cut costs."],
+m:["'He said that he is coming' → 'He said that he was coming'","'She asked me where do I live' → 'She asked me where I lived'","'He told that…' → 'He said that…' / 'He told me that…'"],
+a:["Whisper relay: a message travels round the class; the last student reports it in reported speech.","Meeting debrief: tell a colleague who missed the meeting what everyone said, using 'point out' and 'bring up'.","News anchor round (4–5 minutes): summarise a recent news story as a news report.","Minutes writing: from a short teacher-led meeting role-play, write minutes with action items."],
+h1:"Report 10 things people said to you this week – statements, questions and requests."},
+
+{t:"Describing products & ideas precisely",g:"Relative clauses (who, which, that, where, whose)",
+r:"Use who for people, which for things, that for both (in defining clauses), where for places and whose for possession. Non-defining clauses add extra information between commas and never use 'that'.",
+sp:"Present a product or app you love",
+v:["feature|an important part of a product","user-friendly|easy to use","innovative|new and creative","affordable|not expensive","interface|how a user interacts with a system","target audience|the people a product is made for"],
+i:["worth every penny|good value for money","cutting-edge|the most advanced","a must-have|something everyone should have"],
+p:["sign up|register","try out|test something","come with|include as a feature"],
+ex:["This is the app that saves me an hour every day.","Zomato, which started in 2008, now works in hundreds of cities.","It's a tool whose interface is very user-friendly."],
+m:["'The man which called' → 'The man who called'","'Mumbai, that is my hometown,' → 'Mumbai, which is my hometown,'","'The office where I work there' → 'The office where I work'"],
+a:["Definition game: describe a word with a relative clause ('It's a person who…') for others to guess.","Shop-floor role-play: build rapport and recommend a product that suits the customer.","Product pitch (4–5 minutes): hook, features, benefits and a call to action.","Product review: a 120-word review with 5 relative clauses."],
+h1:"Write 10 sentences describing people, places and products with who / which / that / where / whose."},
+
+{t:"Professional emails & written accuracy",g:"Articles & prepositions in business writing",
+r:"Use a/an for one of many, 'the' for specific or already-mentioned things, and no article for general plural or uncountable nouns. Learn fixed prepositions: on Monday, at 5 pm, in March; attached to, responsible for, according to, in charge of.",
+sp:"Talk through an email you sent this week and how you'd improve it",
+v:["attachment|a file sent with an email","recipient|the person who receives something","concise|short and clear","regards|a polite closing in an email","follow-up|a later message that continues a topic","escalate|pass a problem to a higher level"],
+i:["keep someone in the loop|keep someone informed","get the ball rolling|start something","drop someone a line|send someone a short message"],
+p:["reach out|contact someone","loop in|include someone in a conversation","look into|investigate"],
+ex:["Please find the report attached.","I'm reaching out regarding the invoice dated 3 March.","Let's keep the finance team in the loop."],
+m:["'Please do the needful' → 'Please share the file by Friday'","'PFA' with no context → 'Please find the proposal attached'","'discuss about the issue' → 'discuss the issue'"],
+a:["Preposition hunt: correct 15 errors in a realistic office email.","Email-to-call: turn a long email thread into a 2-minute call and loop in a colleague.","Email walkthrough (4–5 minutes): show a real email (names hidden) and explain your improvements and netiquette.","Month 6 written test (passive, reported speech, relative clauses, articles) followed by a 5-minute presentation per student."],
+h1:"Rewrite two of your real emails (private details removed) to be clear, polite and error-free."},
+
+{t:"Reflecting on past decisions",g:"Third & mixed conditionals",
+r:"Third conditional (if + had + past participle, would have + past participle) for an imagined past: If I had taken that job, I would have moved to Pune. Mixed conditional (past condition, present result): If I had studied coding, I would be a developer now.",
+sp:"A decision that changed my life",
+v:["regret|feel sorry about a past action","hindsight|understanding after something has happened","crossroads|a point where an important decision is needed","opportunity|a chance","reflect|think carefully about something","courage|bravery"],
+i:["water under the bridge|in the past and no longer important","hindsight is 20/20|it's easy to judge after the event","a leap of faith|a risky step taken with trust"],
+p:["turn down|refuse an offer","look back on|think about the past","miss out on|lose an opportunity"],
+ex:["If I hadn't turned down that offer, I would have moved to Dubai.","If I had joined this course earlier, I would be more confident now.","Looking back on it, it was a real leap of faith."],
+m:["'If I would have known' → 'If I had known'","'I would have went' → 'I would have gone'","'If I had studied, I would get the job' (past) → '…I would have got the job'"],
+a:["Regret chain: from a short story, build a chain of third conditionals.","Alumni chat: two friends look back on their college choices using today's idioms.","Life-decision speech (5–7 minutes): hook, turning point, lesson – with pauses and real emotion.","Reflection essay: 150 words with 3 third and 2 mixed conditionals."],
+h1:"Write about 5 past decisions: what happened and what would have happened otherwise."},
+
+{t:"Narrating complex events",g:"Past perfect & narrative tenses",
+r:"Use had + past participle for an action before another past action (When I reached, the meeting had already started). Combine past simple (main events), past continuous (background) and past perfect (earlier events) for vivid stories.",
+sp:"Tell the story of a crisis at work and how it was solved",
+v:["crisis|a time of serious difficulty","escalation|a problem getting bigger","resolve|find a solution to","root cause|the main reason a problem happened","damage control|actions to reduce harm","lesson learned|knowledge gained from experience"],
+i:["all hands on deck|everyone must help","save the day|solve a problem at the last moment","the calm before the storm|a quiet time before trouble"],
+p:["deal with|handle","step in|get involved to help","turn around|change a bad situation into a good one"],
+ex:["By the time we noticed the error, 500 customers had already received the wrong bill.","It was all hands on deck, and Priya stepped in to save the day.","We were testing the app when the server crashed."],
+m:["'When I reached, the train already left' → '…the train had already left'","'I had went' → 'I had gone'","Using past perfect for every past action – use it only for the earlier event"],
+a:["Timeline puzzle: put events in order and explain them with 'had already'.","Crisis war room: the team deals with a live crisis and decides who steps in.","Crisis story (5–7 minutes) with STAR, building tension through pace and pauses.","Post-mortem: write what happened, the root cause, how it was solved and the lesson learned."],
+h1:"Write a 12-sentence story using past simple, past continuous and past perfect – label each tense."},
+
+{t:"Structuring ideas & arguments",g:"Linking words & discourse markers",
+r:"Add ideas (moreover, in addition), contrast (however, although, on the other hand), give reasons (because, due to, since), show results (therefore, as a result) and sequence or conclude (firstly, finally, to sum up).",
+sp:"Debate: social media does more harm than good",
+v:["argument|a reason given to support an opinion","evidence|facts that prove something","counterargument|an argument against another argument","rebuttal|a reply that shows an argument is wrong","credible|believable","bias|an unfair preference"],
+i:["a double-edged sword|something with both good and bad effects","play devil's advocate|argue the other side to test ideas","the bottom line|the most important fact"],
+p:["back up|support with evidence","boil down to|be mainly about","stand by|continue to support"],
+ex:["Social media connects people; however, it can be addictive.","Moreover, several studies back up this claim.","The bottom line is that it's a double-edged sword."],
+m:["'Although it's useful, but it's addictive' → use only one: 'Although it's useful, it's addictive'","'On the other side' → 'On the other hand'","'Due to he was late' → 'Because he was late'"],
+a:["Connector cards: pick a random linking word and continue the argument.","Six Thinking Hats: discuss social media wearing a different 'hat' – facts, feelings, risks, benefits, ideas, process.","Formal debate (5–7 minutes a side): opening, rebuttal, closing; the Observer scores logic and linking.","Argumentative essay: 150 words with 8 different linking words."],
+h1:"Write a for-and-against paragraph on a workplace issue using 10 discourse markers."},
+
+{t:"Diplomatic & persuasive language",g:"Hedging, softening & polite disagreement",
+r:"Soften opinions with I think / I feel, it seems, might / could, slightly, a bit. Disagree politely: I see your point, but… / I'm not sure I agree… / Have we considered…? Avoid a blunt 'You're wrong'.",
+sp:"Role-play: disagree politely in a team meeting",
+v:["diplomatic|careful not to offend","tactful|sensitive when dealing with others","compromise|an agreement where both sides give something","constructive|helpful and aimed at improving","assertive|confident without being aggressive","objection|a reason for disagreeing"],
+i:["agree to disagree|accept that you have different opinions","sit on the fence|avoid taking a side","meet halfway|compromise"],
+p:["back down|withdraw your position","talk over|discuss","come around|change your opinion and agree"],
+ex:["I see your point, but I'm not sure the timeline is realistic.","It might be a good idea to test it first.","Let's meet halfway on the budget."],
+m:["'You are wrong' → 'I see it a little differently'","'I am disagree' → 'I disagree'","Hedging so much that your point is lost"],
+a:["Soften it: rewrite 10 blunt statements diplomatically.","Negotiation pairs: talk over a disagreement until someone comes around or you meet halfway.","Team meeting simulation (5–7 minutes): each student disagrees politely twice and proposes a compromise.","Month 7 written test (conditionals, narrative tenses, linking, diplomacy) followed by a 6-minute debate or speech per student."],
+h1:"Write 10 polite disagreement responses to common meeting statements."},
+
+{t:"Presentations & public speaking",g:"Signposting language & rhetorical techniques",
+r:"Signpost your talk: introduce (Today I'll talk about…), move on (Let's move on to…), give examples (For instance…), summarise (To sum up…). Use rhetorical questions, the rule of three and repetition for impact.",
+sp:"A presentation on a topic you are passionate about",
+v:["audience|the people listening","compelling|very interesting and convincing","visual aid|a picture or slide that supports a talk","takeaway|the main point people remember","engage|attract and hold attention","delivery|the way you speak in a talk"],
+i:["steal the show|be the most impressive","on the spot|immediately, without preparation","hit the nail on the head|say exactly the right thing"],
+p:["lead into|introduce a topic","go over|review","wrap up|finish"],
+ex:["Today I'd like to talk about three ways to save time.","Let's move on to my second point.","To wrap up, remember this one takeaway."],
+m:["Reading slides word for word","'Now I will tell about…' → 'Now I'll talk about…'","Ending with 'That's it' instead of a clear close"],
+a:["Signpost relay: each student presents one 'slide' and hands over with the right signpost.","Q&A practice: handle tough audience questions on the spot.","Passion presentation (7–10 minutes) with 5 Canva slides – strong opening, strong close, purposeful movement on stage.","Slide makeover: turn a text-heavy slide into 1 idea + 1 visual and write speaker notes."],
+h1:"Prepare a 5-slide outline (title, 3 points, close) for your Day 3 presentation with signposts written in."},
+
+{t:"Negotiation & persuasion",g:"Conditionals & modals for negotiation",
+r:"Make offers and conditions with conditionals (If you increase the order, we could offer a 5% discount). Soften with would / could / might (Would you consider…?). Use 'provided that' and 'as long as' for conditions.",
+sp:"Negotiate a salary or a project deal",
+v:["proposal|a formal suggestion","counteroffer|an offer made in reply to another","leverage|power to influence a result","concession|something you give up to reach agreement","terms|the conditions of an agreement","win-win|good for both sides"],
+i:["drive a hard bargain|negotiate firmly","a ballpark figure|an approximate number","the ball is in your court|it's your decision now"],
+p:["hold out for|wait to get what you want","settle on|agree on","back out|withdraw from an agreement"],
+ex:["If you can commit to a year, we could reduce the rate.","Would you consider a ballpark figure of 12 lakhs?","As long as delivery is on time, we're happy to settle on these terms."],
+m:["'Give me more discount' → 'Would you be able to offer a better rate?'","'I want 20% hike, final' → 'I was hoping for around 20%, given my results'","Accepting the first offer without a counteroffer"],
+a:["Market haggle: buyer and seller cards with hidden limits – reach a deal with conditionals.","Salary talk: employee and HR negotiate using 'ballpark figure' and 'hold out for'.","Deal simulation (7–10 minutes): teams negotiate a project contract, handle objections and close.","Proposal email: write a negotiation email with a counteroffer and clear terms."],
+h1:"Write your target, walk-away point and best alternative for a real negotiation, plus 6 conditional offers."},
+
+{t:"Interviews & self-promotion",g:"Mixed tenses for achievements (STAR method)",
+r:"Answer with STAR: Situation and Task (past simple / continuous), Action (past simple), Result (past simple + present perfect for impact: '…which has saved…'). Use present simple for strengths and future forms for goals.",
+sp:"Mock interview: 'Tell me about yourself'",
+v:["candidate|a person applying for a job","strength|a quality you are good at","weakness|an area you are improving","initiative|the ability to act without being told","accomplishment|an achievement","fit|how well someone suits a role or team"],
+i:["think on your feet|react quickly and well","sell yourself short|undervalue yourself","hit the ground running|start work quickly and effectively"],
+p:["talk through|explain step by step","bring to the table|offer (skills, value)","put forward|suggest or propose"],
+ex:["In my last role, I led a team of four and reduced delays by 30%.","I can hit the ground running because I've used this software for three years.","Let me talk you through a project I'm proud of."],
+m:["'Myself Priya, I am from…' → 'I'm Priya, a marketing analyst with 4 years' experience'","Telling your whole life story instead of 60–90 seconds","'My weakness is I work too hard' → a real weakness plus your improvement plan"],
+a:["STAR builder: turn 3 bullet-point achievements into full STAR answers.","Rapid-fire interview: 10 common questions in 10 minutes – think on your feet.","Full mock interview (7–10 minutes) with a panel; feedback on body language, eye contact and your elevator pitch.","Resume & LinkedIn: rewrite 3 bullet points with action verbs and numbers and draft a 60-word LinkedIn summary."],
+h1:"Prepare STAR answers for: your biggest achievement, a conflict at work, a failure and a leadership example."},
+
+{t:"Capstone: fluency, revision & final speech",g:"Integrated grammar review",
+r:"Use the full range: present tenses for now, past tenses for your story, perfect tenses for experience and change, conditionals for reflection and future forms for goals. Aim for accuracy, fluency and confidence together.",
+sp:"Capstone speech: My English journey",
+v:["transformation|a complete change","fluency|the ability to speak smoothly","confidence|belief in yourself","gratitude|the feeling of being thankful","reflection|careful thought about the past","aspire|hope strongly to achieve something"],
+i:["come a long way|make a lot of progress","go from strength to strength|keep getting better","a new chapter|a new stage in life"],
+p:["open up|speak more freely","keep at|continue working hard at","give back|help others in return"],
+ex:["Eight months ago, I used to hesitate before every sentence.","I've come a long way, and I'm going to keep at it.","If I hadn't joined The Verbal Company, I wouldn't be speaking here today."],
+m:["Speaking too fast when nervous – slow down and pause","Mixing tenses inside one story","Ending without a thank-you or a clear message"],
+a:["Grammar gauntlet: 8 stations, one per month's grammar – teams race through.","Fluency circles: 1-, 2- and 3-minute talks on the same topic with a new partner each round.","Capstone speech (7–10 minutes) for invited guests or on camera, scored on the full rubric.","Month 8 test and final exam: written paper plus final speaking assessment, then certificates and feedback."],
+h1:"Write the first draft of your capstone speech (300–400 words) with a hook, 3 parts and a strong close."}
+];
+
+/* Extra activity bank by class type – rotated so every class gets fresh ideas */
+const BANK = {
+  1:["Board race: two teams write correct sentences with today's grammar; one point per correct sentence.","Grammar dice: roll for a subject and a time word, then make a sentence with today's grammar.","Find the mistake: the teacher reads 10 sentences; students raise a card when they hear an error and fix it.","Sentence builder: shuffle word cards into correct sentences against the clock."],
+  2:["Idiom charades: act out an idiom without words; the others guess it and use it in a sentence.","Guess from context: hear each idiom in a mini-story and guess the meaning before it's explained.","Phrasal verb match-up: race to match verbs, meanings and example sentences.","Three-idiom story: in pairs, tell a 1-minute story that uses all three idioms."],
+  3:["Hot seat: after each talk, the speaker answers 3 surprise follow-up questions.","Just a minute: speak on a related mini-topic for 60 seconds without long hesitation.","Mirror check: speak while a partner notes posture, gestures and eye contact.","Voice ladder: say your opening line softly, normally and with energy – choose the best."],
+  4:["Error-correction race: teams fix this week's most common mistakes fastest.","Vocabulary bingo: hear a meaning, mark the word.","Grammar auction: bid play money on sentences you think are correct.","Two truths and a lie: using this week's grammar, the class guesses the lie."]
+};
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pair=s=>{const k=s.indexOf('|');return[s.slice(0,k),s.slice(k+1)]};
+const TOTAL=128, DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const LOGO=document.querySelector('.brand img').src;
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/* ---------- curriculum helpers ---------- */
+const info=n=>{const w=Math.ceil(n/4),d=(n-1)%4+1,m=Math.ceil(w/4);return{n,w,d,m,W:WEEKS[w-1],M:MONTHS[m-1]}};
+const kind=n=>{const{w,d}=info(n);return d===4&&w%4===0?'t':['','g','c','s','r'][d]};
+const KLABEL={g:'Grammar',c:'Conversation',s:'Speaking day',r:'Review & writing',t:'Test'};
+function title(n){const{w,m,W}=info(n),k=kind(n);
+  if(n===1)return'Welcome, placement test & introductions';
+  if(k==='g')return W.g+' — '+W.t;
+  if(k==='c')return'Idioms, phrasal verbs & conversation practice — '+W.t;
+  if(k==='s')return'Speaking day: '+W.sp;
+  if(k==='r')return'Review, writing & weekly assignment — '+W.t;
+  return n===128?'Month 8 test, final exam & graduation':'Month '+m+' test & review'}
+function weekly(w){const W=WEEKS[w-1],M=MONTHS[Math.ceil(w/4)-1];
+  return`Weekly assignment ${w}: (1) Write 100–150 words on '${W.sp}' using ${W.g}. (2) Record a ${M.len} voice note on the same topic. (3) Use all 6 words, 1 idiom and 1 phrasal verb from Week ${w}.`}
+const GROUP=['1 student: the teacher plays the partner, then swaps roles.','2 students: pair work, then swap roles and repeat with a new situation.','3 students: rotate Speaker → Questioner → Observer; the Observer notes 2 strengths and 1 correction on the feedback checklist.'];
+
+function plan(n){
+  const I=info(n),{w,d,m,W,M}=I,k=kind(n);
+  const v=W.v.map(pair),id=W.i.map(pair),ph=W.p.map(pair),words=v.map(x=>x[0]).join(', ');
+  const P={...I,k,title:title(n),v,id,ph,rule:W.r,ex:W.ex,mis:W.m,group:GROUP,asg:weekly(w)};
+  const bank=BANK[d][(w-1)%4];
+  if(k==='g'){
+    P.obj=(n===1?'Welcome students, explain the 8-month journey, run the placement test and get everyone introducing themselves. ':'')+`Students understand and use ${W.g} to talk about ${W.t.toLowerCase()}, and learn 6 new words: ${words}.`;
+    P.flow=[];
+    if(n===1)P.flow.push(['Course welcome',10,'Goals, class rhythm (Day 3 = speaking day), weekly assignments and monthly tests.'],['Placement test',25,'Short written grammar/vocabulary section + 1-minute spoken self-introduction per student; record marks in the Tests tab.']);
+    P.flow.push(['Warm-up',5,`Quick personal question round on '${W.t.toLowerCase()}'.`],['Grammar',20,W.r+' Board the form, then elicit 3 personal sentences from each student.'],['Vocabulary',15,'Teach the 6 words with pronunciation, word stress and one personal example each.'],['Activity & practice',15,'Run the topic activity, then controlled drills and freer sentences.'],['Wrap-up',5,"Each student says one new sentence using today's grammar."]);
+    P.acts=[W.a[0],bank];
+    P.speak=`Controlled speaking: each student makes 5 true sentences about themselves using ${W.g}. Teacher corrects in real time and recasts errors.`;
+    P.task=`Write 6 sentences – one with each new word (${words}).`;
+    P.assess=(n===1?'Placement test marks (out of 100) recorded per student as the baseline. ':'')+"Exit check: 5 quick oral questions on today's grammar; note accuracy (0–5) per student.";
+    P.hw=W.h1+` Learn the 6 words and record a 30-second voice note using today's grammar.`;
+  }else if(k==='c'){
+    P.obj=`Students use ${W.g} naturally in conversation and add 3 idioms and 3 phrasal verbs to their active vocabulary.`;
+    P.flow=[['Revision',10,'Recap Day 1 grammar and words with a quick-fire quiz.'],['Idioms',15,'Present each idiom in a short real-life dialogue; students guess the meaning before you explain.'],['Phrasal verbs',15,'Meaning, separable or not, and a work example for each.'],['Conversation activity',15,W.a[1]],['Wrap-up',5,'Each student uses one idiom and one phrasal verb in a sentence about their own life.']];
+    P.acts=[W.a[1],bank];
+    P.speak=`Pair conversation on '${W.t.toLowerCase()}': students ask and answer 6 questions using today's idioms and phrasal verbs.`;
+    P.task='Write a 6-line dialogue that uses at least 2 idioms and 2 phrasal verbs from this week.';
+    P.assess='Check correct use of idioms and phrasal verbs in the role-play; mark 0–5 per student.';
+    P.hw='Use 1 idiom and 1 phrasal verb in real conversations this week and note where you used them. Finish your 6-line dialogue.';
+  }else if(k==='s'){
+    P.obj=`Students speak for ${M.len} on '${W.sp}' with clear structure, accurate ${W.g} and this week's vocabulary.`;
+    P.flow=[['Warm-up',5,"Tongue twister and pronunciation drill on this week's words."],['Model',10,'Teacher gives a short model talk, highlighting structure: opening → 2–3 points → close.'],['Preparation',10,'Students plan notes – keywords only, no full sentences.'],['Talks',25,`Each student speaks for ${M.len}; others ask 2 follow-up questions.`],['Feedback',10,'Fluency, grammar, vocabulary, pronunciation and confidence – one strength and one target each.']];
+    P.acts=[W.a[2],bank];
+    P.speak=`Prepared talk: '${W.sp}' (${M.len}), followed by follow-up questions and a short spontaneous answer round.`;
+    P.task='Self-review: listen to your recording and write 3 things to improve next week.';
+    P.assess='Speaking rubric (out of 20): fluency 5, grammar 5, vocabulary 5, pronunciation & confidence 5.';
+    P.hw=`Re-record your talk at home (${M.len}) using the teacher's feedback and share the voice note.`;
+  }else if(k==='r'){
+    P.obj=`Consolidate ${W.g} and this week's vocabulary through review games, writing and the weekly assignment.`;
+    P.flow=[['Review game',15,bank],['Topic activity',15,W.a[3]],['Writing',15,`Short paragraph on '${W.sp}' using this week's language.`],['Peer correction & read aloud',10,'Swap paragraphs, underline errors, teacher confirms; read the corrected paragraph aloud with good intonation.'],['Assignment briefing',5,'Explain the weekly assignment and due date.']];
+    P.acts=[W.a[3],bank];
+    P.speak='Read-aloud and quick-fire Q&A on the paragraph each student wrote.';
+    P.task=`Write an 80–120 word paragraph on '${W.sp}'.`;
+    P.assess='Paragraph checked for grammar accuracy, vocabulary use and organisation (0–10).';
+    P.hw=P.asg;
+  }else{
+    const ws=WEEKS.slice((m-1)*4,m*4);
+    P.topics=ws.map(x=>x.sp);P.grams=ws.map(x=>x.g);
+    P.obj=`Assess Month ${m} – ${M.t}: grammar and vocabulary from Weeks ${(m-1)*4+1}–${m*4} plus a ${M.len} speaking task.`+(n===128?' Then run the final exam and celebrate graduation.':'');
+    P.flow=[['Quick revision',10,BANK[4][(m-1)%4]],['Written test',30,`Grammar & vocabulary paper (40 marks): ${P.grams.join('; ')}.`],['Speaking test',30,`Each student speaks for ${M.len} on one month topic (60 marks, rubric below).`],['Feedback & next steps',10,'Share marks, one strength and one target per student; brief the weekly assignment.']];
+    if(n===128)P.flow.push(['Final exam & graduation',30,'Final written paper (100) and final speaking assessment; certificates and feedback.']);
+    P.acts=[W.a[3]];
+    P.speak='Speaking test topics: '+P.topics.join(' · ');
+    P.task='Revise your corrected assignments from this month before the test.';
+    P.assess=`Month ${m} test out of 100 (written 40 + speaking 60) – record marks in the Tests tab.`+(n===128?' Record the final exam separately.':'');
+    P.hw=(n===128?'Share a 1-minute reflection voice note on your English journey. ':'Rewrite every corrected sentence from your test. ')+P.asg;
+  }
+  return P;
+}
+
+/* ---------- state & saving ---------- */
+const LS='tvc-tracker-v1';
+let S={batches:[]},view='batches',cur=null,tab='dash',filter='all',openMonth=null,q='';
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.batches))S=j}catch(e){}
+const B=()=>S.batches.find(b=>b.id===cur);
+let db=null,uid=null,timer=null;const dirty=new Set(),writing=new Set(),synced=new Set(S.synced||[]);
+function setSync(t,err){const e=$('#sync');e.textContent=t;e.classList.toggle('err',!!err)}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function touch(b){if(b){b.updated=Date.now();dirty.add(b.id)}saveLocal();clearTimeout(timer);
+  if(db){setSync('Saving…');timer=setTimeout(flush,700)}else setSync('Saved on this device')}
+async function flush(){
+  for(const id of[...dirty]){if(writing.has(id))continue;dirty.delete(id);writing.add(id);
+    const b=S.batches.find(x=>x.id===id),ref=db.collection('data/users/'+uid).doc(id);
+    try{if(b){await ref.set({batch:JSON.parse(JSON.stringify(b)),updated:b.updated});synced.add(id)}else{await ref.delete();synced.delete(id)}S.synced=[...synced];saveLocal()}
+    catch(e){if(e&&e.code==='unavailable')dirty.add(id);else{setSync("Couldn't save to your account – saved on this device",1);writing.delete(id);return}}
+    writing.delete(id)}
+  if(dirty.size)timer=setTimeout(flush,1500);else setSync('Saved to your account')}
+(async()=>{try{
+  if(typeof claude==='undefined'||!claude.use){return}
+  const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(!d||!u)return;const id=await u.id();if(!id)return;
+  db=d;uid=id;setSync('Loading your batches…');
+  const to=setTimeout(()=>setSync("Can't reach your account yet – using this device",1),10000);
+  const snap=await db.collection('data/users/'+uid).get();clearTimeout(to);
+  const loc=new Map(S.batches.map(b=>[b.id,b]));
+  for(const doc of snap.docs){const r=doc.data();if(!r||!r.batch)continue;const l=loc.get(doc.id);
+    if(!l||(r.updated||0)>=(l.updated||0))loc.set(doc.id,r.batch)}
+  const remote=new Set(snap.docs.map(x=>x.id));
+  for(const id of[...loc.keys()])if(!remote.has(id)&&synced.has(id)){loc.delete(id);synced.delete(id)}
+  S.batches=[...loc.values()].sort((a,b)=>(a.created||0)-(b.created||0));
+  for(const b of S.batches){const r=snap.docs.find(x=>x.id===b.id);if(!remote.has(b.id)||((r.data()||{}).updated||0)<(b.updated||0))dirty.add(b.id)}
+  saveLocal();render();
+  if(dirty.size){setSync('Saving…');flush()}else setSync('Saved to your account');
+}catch(e){setSync('Saved on this device')}})();
+
+/* ---------- schedule ---------- */
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const nice=s=>{if(!s)return'';const d=parse(s);return DN[d.getDay()]+' '+d.getDate()+' '+d.toLocaleString('en-IN',{month:'short'})};
+function dates(b){const sc=b.sched;if(!sc||!sc.start||!sc.days||!sc.days.length)return null;
+  const hol=new Set(sc.hol||[]),out=[];const d=parse(sc.start);let guard=0;
+  while(out.length<TOTAL&&guard++<2000){const s=ymd(d);if(sc.days.includes(d.getDay())&&!hol.has(s))out.push(s);d.setDate(d.getDate()+1)}
+  return out}
+const today=()=>ymd(new Date());
+function weekRange(){const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);const a=ymd(d);d.setDate(d.getDate()+6);return[a,ymd(d)]}
+
+/* ---------- stats ---------- */
+const doneCount=b=>Object.keys(b.done||{}).length;
+const nextClass=b=>{for(let n=1;n<=TOTAL;n++)if(!b.done[n])return n;return null};
+function attStats(b,sid){let p=0,t=0;for(const k in b.att){const v=b.att[k][sid];if(v===1){p++;t++}else if(v===0)t++}return{p,t,pct:t?Math.round(p*100/t):null}}
+const TESTS=[['placement','Placement test'],...Array.from({length:8},(_,i)=>['m'+(i+1),`Month ${i+1} test`]),['final','Final exam']];
+function markStats(b,sid){const ms=TESTS.map(([k])=>b.tests[k]&&b.tests[k][sid]).filter(x=>x!==undefined&&x!=='');
+  const pl=b.tests.placement&&b.tests.placement[sid];const rest=TESTS.slice(1).map(([k])=>b.tests[k]&&b.tests[k][sid]).filter(x=>x!==undefined&&x!=='');
+  const latest=rest.length?rest[rest.length-1]:null;
+  return{avg:ms.length?Math.round(ms.reduce((a,c)=>a+Number(c),0)/ms.length):null,pl:pl??null,latest,diff:(pl!=null&&pl!==''&&latest!=null)?latest-pl:null}}
+const ini=s=>{const t=String(s).trim();return t?t.length<=3?t:t[0].toUpperCase():'?'};
+
+/* ---------- render ---------- */
+function render(){
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='batch'?'batches':view)));
+  const app=$('#app');
+  if(view==='batch'&&B())app.innerHTML=batchView(B());
+  else if(view==='plans')app.innerHTML=plansView();
+  else if(view==='settings')app.innerHTML=settingsView();
+  else{view='batches';app.innerHTML=batchesView()}
+}
+function batchesView(){
+  const cards=S.batches.map(b=>{const dc=doneCount(b),nx=nextClass(b);
+    return`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="font-size:20px">${esc(b.name)}</h3><span class="pill">${dc}/${TOTAL}</span></div>
+    <p class="mut sm" style="margin:6px 0 10px">${b.students.map(s=>esc(s.name)).join(' · ')||'No students yet'}</p>
+    <div class="bar"><i style="width:${dc*100/TOTAL}%"></i></div>
+    <p class="sm" style="margin:10px 0 12px">${nx?`Next: <b>Class ${nx}</b> – ${esc(title(nx))}`:'All 128 classes done 🎓'}</p>
+    <button class="btn pri" data-open="${b.id}">Open batch</button></div>`}).join('');
+  return`<div class="bhead"><div><h1>Your batches</h1><p class="mut" style="margin:6px 0 0">Tick classes as you teach them – each batch keeps its own progress, attendance, assignments and marks.</p></div></div>
+  <div class="grid">${cards}
+  <form class="card" id="newb"><h3 style="font-size:20px">New batch</h3>
+  <label class="f" for="nb-name">Batch name</label><input class="inp" id="nb-name" required placeholder="e.g. Batch 2 – Evening">
+  <label class="f" for="nb-st">Students (one per line)</label><textarea class="inp" id="nb-st" placeholder="Arpita&#10;Rahul&#10;Sneha"></textarea>
+  <button class="btn pri" style="margin-top:12px">Create batch</button></form></div>
+  ${S.batches.length?'':'<p class="mut empty">No batches yet – create your first one above. Lesson plans for all 128 classes are ready in the Lesson plans tab.</p>'}`}
+
+function batchView(b){
+  const dc=doneCount(b);
+  const T=[['dash','Dashboard'],['classes','Classes'],['asg','Assignments'],['tests','Tests'],['students','Students'],['sched','Schedule']];
+  const body={dash,classes,asg,tests,students,sched}[tab](b);
+  return`<button class="back" data-go="batches">‹ All batches</button>
+  <div class="bhead"><div style="flex:1 1 260px"><h1>${esc(b.name)}</h1><p class="mut" style="margin:4px 0 0">${b.students.map(s=>esc(s.name)).join(' · ')||'Add students in the Students tab'}</p></div>
+  <div style="flex:1 1 220px;max-width:320px"><div class="row" style="justify-content:space-between"><b>${dc}/${TOTAL} classes</b><span class="mut">${Math.round(dc*100/TOTAL)}%</span></div><div class="bar" style="margin-top:6px"><i style="width:${dc*100/TOTAL}%"></i></div></div></div>
+  <div class="tabs">${T.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>${body}`}
+
+function dash(b){
+  const nx=nextClass(b),ds=dates(b);
+  const months=MONTHS.map((M,i)=>{let c=0;for(let n=i*16+1;n<=i*16+16;n++)if(b.done[n])c++;
+    return`<div class="mrow" data-month="${i+1}"><span><b>M${i+1}</b> ${esc(M.t)}</span><span class="mut sm">${c}/16</span><div class="bar"><i style="width:${c*100/16}%"></i></div></div>`}).join('');
+  const toCheck=[];for(let w=1;w<=32;w++){const a=b.asg[w];if(a&&a.given&&!a.checked)toCheck.push(w)}
+  const st=b.students.map(s=>{const a=attStats(b,s.id);return`<div class="mrow" style="cursor:default"><span>${esc(s.name)}</span><span class="mut sm">${a.pct==null?'– attendance':a.pct+'% attendance'}</span></div>`}).join('')||'<p class="mut">No students yet.</p>';
+  let wk='';if(ds){const[a,z]=weekRange();const list=[];ds.forEach((d,i)=>{if(d>=a&&d<=z)list.push(i+1)});
+    wk=`<div class="card"><h3>This week</h3>${list.length?list.map(n=>`<div class="mrow" data-plan="${n}"><span><b>#${n}</b> ${esc(title(n))}</span><span class="pill${b.done[n]?'':' o'}">${b.done[n]?'Done':nice(ds[n-1])}</span></div>`).join(''):'<p class="mut">No classes scheduled this week.</p>'}</div>`}
+  const nxt=nx?(()=>{const I=info(nx);return`<div class="card next"><span class="mut sm">Next class to teach</span><div class="sm" style="margin-top:6px">Class ${nx} · Week ${I.w} · Day ${I.d}${ds?' · '+nice(ds[nx-1]):''}</div><h2>${esc(title(nx))}</h2>
+    ${ds?'':'<p class="mut sm" style="margin:0 0 12px">Set a schedule to get class dates.</p>'}
+    <div class="row"><button class="btn pri" data-present="${nx}">Present slides</button><button class="btn" data-plan="${nx}">Lesson plan</button><button class="btn grn" data-done="${nx}">Mark as done</button></div></div>`})():`<div class="card next"><h2>All 128 classes are done 🎓</h2><p class="mut">Record final exam marks in the Tests tab.</p></div>`;
+  return`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))">${nxt}
+  <div class="card"><div class="row" style="justify-content:space-between"><h3>Progress by month</h3><button class="btn ghost sm" data-tab="classes">View classes</button></div>${months}</div>
+  <div class="card"><h3>Assignments to check <span class="pill o">${toCheck.length}</span></h3>${toCheck.length?toCheck.map(w=>`<div class="mrow" data-tab="asg"><span>Week ${w} · ${esc(WEEKS[w-1].t)}</span><span class="mut sm">${subCount(b,w)}/${b.students.length} in</span></div>`).join(''):'<p class="mut">Nothing waiting – mark an assignment as given in the Assignments tab.</p>'}</div>
+  <div class="card"><h3>Students</h3>${st}</div>${wk}</div>`}
+const subCount=(b,w)=>{const a=b.asg[w];return a?b.students.filter(s=>a.sub&&a.sub[s.id]).length:0};
+
+function classes(b){
+  const ds=dates(b),[wa,wz]=weekRange();
+  const F=[['all','All'],['todo','Not done'],['done','Done'],['week','This week'],['speak','Speaking days'],['test','Tests']];
+  const nx=nextClass(b),nm=openMonth||(nx?Math.ceil(nx/16):8);
+  const show=n=>{const k=kind(n),dn=!!b.done[n];
+    if(filter==='todo')return!dn;if(filter==='done')return dn;if(filter==='speak')return k==='s';if(filter==='test')return k==='t';
+    if(filter==='week')return ds&&ds[n-1]>=wa&&ds[n-1]<=wz;return true};
+  let out=`<div class="chips">${F.map(([k,l])=>`<button class="chip${filter===k?' on':''}" data-filter="${k}">${l}</button>`).join('')}</div>`;
+  if(filter==='week'&&!ds)return out+'<div class="card empty"><p>Set a schedule first to see this week\'s classes.</p><button class="btn pri" data-tab="sched">Set schedule</button></div>';
+  let any=false;
+  MONTHS.forEach((M,i)=>{const m=i+1;let rows='',c=0;
+    for(let w=(m-1)*4+1;w<=m*4;w++){let wr='';
+      for(let n=(w-1)*4+1;n<=w*4;n++){if(b.done[n])c++;if(!show(n))continue;any=true;const k=kind(n),I=info(n);
+        wr+=`<div class="cls${b.done[n]?' done':''}"><button class="tick${b.done[n]?' on':''}" data-tick="${n}" aria-label="${b.done[n]?'Untick':'Tick'} class ${n}" aria-pressed="${!!b.done[n]}">${b.done[n]?TICK:''}</button>
+        <div><div class="ttl">${esc(title(n))}</div><div class="meta"><span><b>#${n}</b> Day ${I.d}</span>${k==='s'?'<span class="pill o">Speaking day</span>':''}${k==='t'?'<span class="pill r">Test</span>':''}${n===nx?'<span class="pill">Next</span>':''}${ds?`<span>${nice(ds[n-1])}</span>`:''}${b.done[n]?`<span>Taught ${nice(b.done[n])}</span>`:''}</div>
+        <div class="row"><div class="att">${b.students.map(s=>{const v=b.att[n]&&b.att[n][s.id];return`<button class="st${v===1?' p':v===0?' a':''}" data-att="${n}|${s.id}" title="${esc(s.name)}: ${v===1?'present':v===0?'absent':'not marked'}" aria-label="${esc(s.name)} ${v===1?'present':v===0?'absent':'attendance not marked'}">${esc(ini(s.name))}</button>`}).join('')}</div>
+        <div class="acts"><button class="btn" data-plan="${n}">Plan</button><button class="btn" data-present="${n}">Present</button></div></div></div></div>`}
+      if(wr)rows+=`<div class="wk">Week ${w} <span>· ${esc(WEEKS[w-1].t)}</span></div>`+wr}
+    if(rows)out+=`<details class="mon" data-m="${m}" ${(filter!=='all'||m===nm)?'open':''}><summary><span class="mnum">${m}</span><span><b>Month ${m}</b><br><span class="mut sm">${esc(M.t)}</span></span><span class="pill">${c}/16</span></summary>${rows}</details>`});
+  if(!any)out+='<div class="card empty mut">No classes match this filter.</div>';
+  return out+'<p class="mut sm">Tap a student\'s letter to mark present → absent → clear. Tap the box to tick a class as taught.</p>'}
+
+function asg(b){
+  let out='<p class="mut" style="margin-top:0">Each weekly assignment moves Given → Submitted → Checked. Tap students as their work comes in.</p>';
+  MONTHS.forEach((M,i)=>{out+=`<h3 style="margin:20px 0 10px">Month ${i+1} · ${esc(M.t)}</h3><div class="grid">`;
+    for(let w=i*4+1;w<=i*4+4;w++){const a=b.asg[w]||{},sc=subCount(b,w);
+      const status=a.checked?'<span class="pill">Checked</span>':a.given?`<span class="pill o">Given · ${sc}/${b.students.length} in</span>`:'<span class="pill r">Not given</span>';
+      out+=`<div class="card"><div class="row" style="justify-content:space-between"><b>Week ${w} · ${esc(WEEKS[w-1].t)}</b>${status}</div>
+      <p class="sm" style="margin:8px 0 12px">${esc(weekly(w))}</p>
+      <div class="row"><button class="btn${a.given?' grn':''}" data-given="${w}">1. ${a.given?'Given ✓':'Mark given'}</button></div>
+      <div class="row" style="margin:10px 0"><span class="sm mut">2. Submitted:</span>${b.students.map(s=>`<button class="st${a.sub&&a.sub[s.id]?' p':''}" data-sub="${w}|${s.id}" ${a.given?'':'disabled'} aria-label="${esc(s.name)} submitted">${esc(ini(s.name))}</button>`).join('')||'<span class="sm mut">no students</span>'}</div>
+      <button class="btn${a.checked?' grn':''}" data-checked="${w}" ${a.given?'':'disabled'}>3. ${a.checked?'Checked ✓':'Mark checked'}</button></div>`}
+    out+='</div>'});return out}
+
+function tests(b){
+  if(!b.students.length)return'<div class="card empty mut">Add students first.</div>';
+  return`<div class="card"><p class="mut sm" style="margin-top:0">Marks out of 100. Type a mark and tap outside the box to save. The small number shows the change since the placement test.</p>
+  <div class="scroll"><table class="t"><thead><tr><th>Test</th>${b.students.map(s=>`<th style="text-align:right">${esc(s.name)}</th>`).join('')}</tr></thead><tbody>
+  ${TESTS.map(([k,l])=>`<tr><td>${l}</td>${b.students.map(s=>{const v=b.tests[k]&&b.tests[k][s.id];const pl=b.tests.placement&&b.tests.placement[s.id];
+    const df=(k!=='placement'&&v!=null&&v!==''&&pl!=null&&pl!=='')?v-pl:null;
+    return`<td style="text-align:right;white-space:nowrap"><input class="inp mk" inputmode="numeric" type="number" min="0" max="100" value="${v??''}" data-mark="${k}|${s.id}" aria-label="${esc(s.name)} ${l}">${df!=null?`<span class="dl ${df>=0?'up':'dn'}">${df>=0?'+':''}${df}</span>`:''}</td>`}).join('')}</tr>`).join('')}
+  </tbody></table></div></div>`}
+
+function students(b){
+  const cards=b.students.map(s=>{const a=attStats(b,s.id),m=markStats(b,s.id);
+    return`<div class="card"><div class="row"><span class="mnum" style="width:40px;height:40px;font-size:17px">${esc(ini(s.name))}</span><input class="inp" style="flex:1" value="${esc(s.name)}" data-rename="${s.id}" aria-label="Student name"></div>
+    <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0"><div><div class="mut sm">Attendance</div><b style="font-size:20px">${a.pct==null?'–':a.pct+'%'}</b></div><div><div class="mut sm">Avg marks</div><b style="font-size:20px">${m.avg??'–'}</b></div><div><div class="mut sm">vs placement</div><b style="font-size:20px" class="${m.diff>0?'up':m.diff<0?'dn':''}">${m.diff==null?'–':(m.diff>=0?'+':'')+m.diff}</b></div></div>
+    <p class="mut sm" style="margin:0 0 10px">Present ${a.p} of ${a.t} marked classes · Placement ${m.pl??'–'} · Latest ${m.latest??'–'}</p>
+    <button class="btn warn" data-rmstu="${s.id}">Remove student</button></div>`}).join('');
+  return`<div class="grid">${cards}<form class="card" id="addstu"><h3>Add student</h3><label class="f" for="ns">Name</label><input class="inp" id="ns" required><button class="btn pri" style="margin-top:12px">Add</button></form></div>
+  <div class="card" style="margin-top:16px"><h3>Batch settings</h3><label class="f" for="bn">Batch name</label><input class="inp" id="bn" value="${esc(b.name)}">
+  <div class="row" style="margin-top:12px"><button class="btn" id="bnsave">Save name</button><button class="btn warn" id="bdel">Delete this batch</button></div></div>`}
+
+function sched(b){
+  const sc=b.sched||{start:'',days:[1,2,3,4],hol:[]};const ds=dates(b);const n=sc.days.length;
+  return`<div class="card"><h3>Course dates</h3><p class="mut">Pick a first class date and teaching days, then save. Every one of the 128 classes will get a date.</p>
+  <label class="f" for="sd">First class date</label><input class="inp" type="date" id="sd" value="${esc(sc.start)}" style="max-width:240px">
+  <label class="f">Teaching days</label><div class="days" id="sdays">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-day="${d}" class="${sc.days.includes(d)?'on':''}" aria-pressed="${sc.days.includes(d)}">${DN[d]}</button>`).join('')}</div>
+  <p class="sm mut" id="sinfo">${n?`${n} day${n>1?'s':''} a week – the 128 classes finish in about ${Math.ceil(TOTAL/n)} weeks.`:'Pick at least one day.'}</p>
+  <label class="f" for="shol">Holidays to skip (one date per line, YYYY-MM-DD)</label><textarea class="inp" id="shol" placeholder="2026-12-25">${esc((sc.hol||[]).join('\n'))}</textarea>
+  <button class="btn pri" id="ssave" style="margin-top:12px">Save schedule</button>
+  ${ds?`<p style="margin-top:14px">Class 1: <b>${nice(ds[0])} ${ds[0].slice(0,4)}</b> · Class 128: <b>${nice(ds[TOTAL-1])} ${ds[TOTAL-1].slice(0,4)}</b></p>`:''}</div>`}
+
+function plansView(){
+  const ql=q.toLowerCase();let out=`<div class="bhead"><div style="flex:1"><h1>Lesson plans</h1><p class="mut" style="margin:6px 0 0">All 128 classes – objective, flow, activities, assignment and slides for each one.</p></div>
+  <input class="inp" id="q" placeholder="Search a topic, grammar point or word" value="${esc(q)}" style="max-width:340px"></div>`;
+  MONTHS.forEach((M,i)=>{let rows='';for(let n=i*16+1;n<=i*16+16;n++){const W=info(n).W,t=title(n);
+      if(ql&&!(t+' '+W.t+' '+W.v.join(' ')+' '+W.i.join(' ')+' '+W.p.join(' ')).toLowerCase().includes(ql))continue;
+      rows+=`<div class="cls" style="grid-template-columns:52px minmax(0,1fr)"><span class="pill" style="align-self:start">#${n}</span><div><div class="ttl">${esc(t)}</div><div class="meta">Week ${info(n).w} · Day ${info(n).d} · ${KLABEL[kind(n)]}</div><div class="row"><button class="btn" data-plan="${n}">Lesson plan</button><button class="btn" data-present="${n}">Present</button></div></div></div>`}
+    if(rows)out+=`<details class="mon" ${ql||i===0?'open':''}><summary><span class="mnum">${i+1}</span><span><b>Month ${i+1}</b><br><span class="mut sm">${esc(M.t)}</span></span><span class="pill">16 classes</span></summary>${rows}</details>`});
+  return out}
+
+function settingsView(){
+  return`<div class="bhead"><h1>Backup &amp; settings</h1></div><div class="grid">
+  <div class="card"><h3>Where your data lives</h3><p>Batches save to your Claude account when you're signed in, so they follow you to your phone and laptop. A copy also stays on this device.</p><p class="mut sm">Status: <span id="sync2">${esc($('#sync').textContent)}</span></p></div>
+  <div class="card"><h3>Back up</h3><p class="mut sm">Copy this text and keep it somewhere safe (email it to yourself, a note, WhatsApp).</p><textarea class="inp" id="bk" readonly style="min-height:110px;font-size:12px">${esc(JSON.stringify(S))}</textarea><button class="btn pri" id="bkcopy" style="margin-top:10px">Copy backup</button></div>
+  <div class="card"><h3>Restore</h3><p class="mut sm">Paste a backup or choose a backup .json/.txt file. Batches with the same name are replaced; others are kept.</p><textarea class="inp" id="rs" placeholder="Paste backup here"></textarea>
+  <div class="row" style="margin-top:10px"><button class="btn pri" id="rsgo">Restore</button><label class="btn" style="display:inline-flex;align-items:center">Choose file<input type="file" id="rsf" accept=".json,.txt,application/json,text/plain" hidden></label></div></div>
+  <div class="card"><h3>Start over</h3><p class="mut sm">Deletes every batch on this device and in your account.</p><button class="btn warn" id="wipe">Delete all batches</button></div></div>`}
+
+/* ---------- lesson plan drawer ---------- */
+function mistake(s){const k=s.indexOf('→');if(k<0)return esc(s);const a=s.slice(0,k).trim(),b=s.slice(k+1).trim();const m=a.match(/^(.*?)('.*')$/);
+  return(m&&m[1]?esc(m[1]):'')+`<span class="wrong">${esc(m?m[2]:a)}</span> → <span class="right">${esc(b)}</span>`}
+function openPlan(n){
+  const P=plan(n),b=view==='batch'?B():null;
+  const sec=(h,c)=>`<div class="sec"><h3>${h}</h3>${c}</div>`;
+  const li=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+  let h=`<div class="dh"><div style="flex:1"><div class="mut sm">Class ${n} · Month ${P.m} · Week ${P.w} · Day ${P.d} · ${KLABEL[P.k]}</div><h2>${esc(P.title)}</h2><div class="mut sm">${esc(P.M.t)}</div></div><button class="x" data-close aria-label="Close">×</button></div><div class="pl">
+  <div class="row" style="margin-bottom:12px"><button class="btn pri" data-present="${n}">Present slides</button>${b?`<button class="btn${b.done[n]?' grn':''}" data-tick="${n}">${b.done[n]?'Taught ✓ (tap to undo)':'Mark as taught'}</button>`:''}${n>1?`<button class="btn ghost" data-plan="${n-1}">‹ Class ${n-1}</button>`:''}${n<TOTAL?`<button class="btn ghost" data-plan="${n+1}">Class ${n+1} ›</button>`:''}</div>`;
+  h+=sec('Objective',`<p style="margin:0">${esc(P.obj)}</p>`);
+  h+=sec('Grammar',`<b>${esc(P.W.g)}</b><p style="margin:6px 0 0">${esc(P.rule)}</p>`);
+  h+=sec('Vocabulary',`<div class="wd">${P.v.map(([a,c])=>`<div><b>${esc(a)}</b><span class="sm">${esc(c)}</span></div>`).join('')}</div>`);
+  h+=sec('Idioms',li(P.id.map(([a,c])=>`<b>${esc(a)}</b> – ${esc(c)}`)));
+  h+=sec('Phrasal verbs',li(P.ph.map(([a,c])=>`<b>${esc(a)}</b> – ${esc(c)}`)));
+  h+=sec('Teaching explanation & flow',`<ol class="flow">${P.flow.map(([a,mn,t])=>`<li><b>${esc(a)} (${mn} min):</b> ${esc(t)}</li>`).join('')}</ol>`);
+  h+=sec('Activities',P.acts.map(a=>`<div class="act">${esc(a)}</div>`).join(''));
+  h+=sec('Examples',li(P.ex.map(esc)));
+  h+=sec('Speaking activity',`<p style="margin:0">${esc(P.speak)}</p>`);
+  h+=sec('Pair / group instructions (1–3 students)',li(P.group.map(esc)));
+  h+=sec('Individual task',`<p style="margin:0">${esc(P.task)}</p>`);
+  h+=sec('Common mistakes',li(P.mis.map(mistake)));
+  h+=sec('Assessment',`<p style="margin:0">${esc(P.assess)}</p>`);
+  h+=sec(P.k==='r'||P.k==='t'?'Homework & weekly assignment':'Homework / assignment',`<p style="margin:0">${esc(P.hw)}</p>`);
+  if(b)h+=sec('My notes for this batch',`<textarea class="inp" data-note="${n}" placeholder="What went well, who needs help, what to revise…">${esc((b.notes||{})[n]||'')}</textarea><p class="mut sm" style="margin:6px 0 0">Saved when you tap outside the box.</p>`);
+  $('#drawer').innerHTML=h+'</div>';$('#ovl').classList.add('on');$('#drawer').scrollTop=0}
+const closePlan=()=>$('#ovl').classList.remove('on');
+
+/* ---------- presentation ---------- */
+function slides(n){
+  const P=plan(n),lab=`Class ${n} · Month ${P.m} · Week ${P.w} · Day ${P.d}`,S2=[];
+  const add=(t,bd,cls='')=>S2.push({t,bd,cls});
+  const tiles=(arr,two)=>`<div class="tiles${two?' two':''}">${arr.map(([a,c])=>`<div><b>${esc(a)}</b><span>${esc(c)}</span></div>`).join('')}</div>`;
+  const ul=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+  add(P.title,`${esc(P.M.t)} · ${KLABEL[P.k]}`,'cov');
+  add("Today's goal",`<p style="margin:0 0 1.6cqw">${esc(P.obj)}</p><div class="cols">${ul(P.flow.map(([a,m])=>`<b>${esc(a)}</b> · ${m} min`))}</div>`);
+  if(n===1)add('Your 8-month journey',`<div class="tiles four">${MONTHS.map((M,i)=>`<div><b>Month ${i+1}</b><span>${esc(M.t)}</span></div>`).join('')}</div><div class="box" style="font-size:1.9cqw">Every week: Day 1 grammar · Day 2 idioms &amp; conversation · Day 3 speaking day · Day 4 review &amp; assignment. A test at the end of each month.</div>`);
+  if(n===1)add('Placement test',ul(['Part 1 – short written grammar &amp; vocabulary section','Part 2 – a 1-minute spoken self-introduction','Relax: this shows where you are starting from, not a pass or fail']));
+  const gram=()=>add(P.W.g,`<p style="margin:0">${esc(P.rule)}</p>${P.ex.map(e=>`<div class="qt">${esc(e)}</div>`).join('')}`);
+  const vocab=()=>add('New words',tiles(P.v));
+  const idi=()=>add('Idioms',tiles(P.id)+'<div class="box">Your turn: guess each meaning from a mini-story first, then make one sentence about your own life with each idiom.</div>');
+  const phr=()=>add('Phrasal verbs',tiles(P.ph)+'<div class="box">Is it separable? Give a work example for each – then ask your partner a question that uses it.</div>');
+  const acts=()=>P.acts.forEach((a,i)=>{const k=a.indexOf(':');add(i===0?'Activity':'Bonus activity',k>0&&k<60?`<div class="qt">${esc(a.slice(0,k))}</div><p>${esc(a.slice(k+1).trim())}</p>`:`<p>${esc(a)}</p>`)});
+  const mis=()=>add('Watch out!',ul(P.mis.map(mistake)));
+  const grp=()=>add('Speaking practice',`<p style="margin:0">${esc(P.speak)}</p><div class="box">${ul(P.group.map(esc))}</div>`);
+  const hw=t=>add(t||'Homework',`<p>${esc(P.hw)}</p>`);
+  if(P.k==='g'){gram();vocab();acts();grp();mis();add('Your turn',`<div class="qt">Say one new sentence using today's grammar.</div><p>${esc(P.task)}</p>`);hw()}
+  else if(P.k==='c'){add('Quick recap: '+P.W.g,`<p>${esc(P.rule)}</p>`);idi();phr();acts();grp();add('Your turn',`<p>${esc(P.task)}</p><div class="qt">Use one idiom and one phrasal verb about your own life.</div>`);hw()}
+  else if(P.k==='s'){add('Speaking day',`<div class="qt" style="font-size:4cqw">${esc(P.W.sp)}</div><p>Speak for <b>${esc(P.M.len)}</b>.</p><div class="box">Think now: 3 keywords for your opening, your points and your close. Your partner will ask you 2 follow-up questions.</div>`);
+    add('Structure your talk',`<div class="tiles"><div><b>Opening</b><span>Hook the audience – a question, a fact or a short story.</span></div><div><b>2–3 points</b><span>One idea each, with an example. Use this week's grammar.</span></div><div><b>Close</b><span>Sum up in one line and thank your audience.</span></div></div><div class="box">Prepare keywords only – no full sentences. Stand tall, keep eye contact, pause between points.</div>`);
+    add('Useful language',tiles([...P.v.slice(0,3),...P.id.slice(0,2),...P.ph.slice(0,1)]));acts();
+    add('Feedback rubric (out of 20)',`<div class="tiles two"><div><b>Fluency · 5</b><span>Smooth, few long pauses</span></div><div><b>Grammar · 5</b><span>${esc(P.W.g)}</span></div><div><b>Vocabulary · 5</b><span>This week's words, idioms, phrasal verbs</span></div><div><b>Pronunciation &amp; confidence · 5</b><span>Clear sounds, voice, posture, eye contact</span></div></div>`);hw()}
+  else if(P.k==='r'){acts();gram();mis();add('Writing task',`<div class="qt">${esc(P.task)}</div><p>Then swap with a partner, underline errors and read your corrected paragraph aloud.</p>`);hw('Weekly assignment')}
+  else{add('Test today',`<div class="tiles two"><div><b>Written · 40 marks</b><span>${esc(P.grams.join(' · '))}</span></div><div><b>Speaking · 60 marks</b><span>${esc(P.M.len)} on one month topic</span></div></div>`);
+    add('Speaking topics',ul(P.topics.map(esc)));
+    add('Speaking rubric',`<div class="tiles two"><div><b>Fluency</b><span>Smooth delivery</span></div><div><b>Grammar</b><span>This month's structures</span></div><div><b>Vocabulary</b><span>Words, idioms, phrasal verbs</span></div><div><b>Pronunciation &amp; confidence</b><span>Voice, posture, eye contact</span></div></div>`);
+    hw('After the test')}
+  add(n===128?'Congratulations, graduates!':'Thank you!',n===128?'You have completed the 8-month programme with The Verbal Company.':(n<TOTAL?'Next class: '+esc(title(n+1)):''),'cov');
+  return S2.map((s,i)=>`<section class="sl"><div class="card16 ${s.cls}">${s.cls==='cov'?`<div class="bub"><img src="${LOGO}" alt=""></div>`:''}<div class="lb">${lab}</div><h2>${esc(s.t)}</h2><div class="bd">${s.bd}</div><div class="ft"><span>The Verbal Company</span><span>${i+1} / ${S2.length}</span></div></div></section>`).join('')}
+let slideN=0,slideTot=0;
+function present(n){closePlan();const d=$('#deck');d.innerHTML=slides(n);slideTot=d.children.length;slideN=0;$('#show').classList.add('on');d.scrollLeft=0;upd();d.focus()}
+function go(i){slideN=Math.max(0,Math.min(slideTot-1,i));$('#deck').children[slideN].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});upd()}
+function upd(){$('#sn').textContent=`Slide ${slideN+1} of ${slideTot}`}
+function closeShow(){$('#show').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+$('#deck').addEventListener('scroll',()=>{const d=$('#deck');const i=Math.round(d.scrollLeft/d.clientWidth);if(i!==slideN){slideN=i;upd()}},{passive:true});
+$('#sp').onclick=()=>go(slideN-1);$('#sn2').onclick=()=>go(slideN+1);$('#sx').onclick=closeShow;
+$('#sf').onclick=()=>{const e=$('#show');(document.fullscreenElement?document.exitFullscreen():e.requestFullscreen?e.requestFullscreen():Promise.reject()).catch(()=>toast('Full screen isn\'t available here'))};
+$('#deck').addEventListener('click',e=>{if(e.target.closest('.card16')){const r=e.currentTarget.getBoundingClientRect();go(e.clientX>r.left+r.width/3?slideN+1:slideN-1)}});
+document.addEventListener('keydown',e=>{
+  if($('#show').classList.contains('on')){if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(slideN+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(slideN-1)}else if(e.key==='Escape')closeShow()}
+  else if(e.key==='Escape')closePlan()});
+
+/* ---------- actions ---------- */
+let tT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2200)}
+const uid8=()=>Math.random().toString(36).slice(2,10);
+function newBatch(name,list){const b={id:'b-'+Date.now().toString(36)+uid8().slice(0,4),name,students:list.map(n=>({id:'s'+uid8(),name:n})),done:{},att:{},asg:{},tests:{},notes:{},sched:null,created:Date.now()};S.batches.push(b);touch(b);return b}
+function toggleDone(n){const b=B();if(!b)return;if(b.done[n]){delete b.done[n];toast(`Class ${n} unticked`)}else{b.done[n]=today();
+  const a=b.att[n]=b.att[n]||{};b.students.forEach(s=>{if(a[s.id]===undefined)a[s.id]=1});toast(`Class ${n} ticked ✓ – everyone marked present (tap a letter to change)`)}touch(b);render();if($('#ovl').classList.contains('on'))openPlan(n)}
+let armed=null;function arm(btn,key,label,fn){if(armed===key){armed=null;fn()}else{armed=key;const old=btn.textContent;btn.textContent=label;setTimeout(()=>{if(armed===key){armed=null;btn.textContent=old}},3500)}}
+
+document.addEventListener('click',e=>{
+  if(e.target===$('#ovl')){closePlan();return}
+  const t=e.target.closest('button,[data-month],[data-plan],[data-tab]');if(!t)return;const d=t.dataset;
+  if(t.closest('#nav')&&d.v){view=d.v;cur=view==='batch'?cur:cur;render();return}
+  if(d.close!==undefined){closePlan();return}
+  if(d.go){view=d.go;render();return}
+  if(d.open){cur=d.open;view='batch';tab='dash';filter='all';openMonth=null;render();scrollTo(0,0);return}
+  if(d.tab){tab=d.tab;render();return}
+  if(d.month){tab='classes';filter='all';openMonth=+d.month;render();return}
+  if(d.filter){filter=d.filter;render();return}
+  if(d.present){present(+d.present);return}
+  if(d.plan){openPlan(+d.plan);return}
+  if(d.tick||d.done){toggleDone(+(d.tick||d.done));return}
+  const b=B();
+  if(d.att&&b){const[n,s]=d.att.split('|');const a=b.att[n]=b.att[n]||{};a[s]=a[s]===1?0:a[s]===0?undefined:1;if(a[s]===undefined)delete a[s];touch(b);render();return}
+  if(d.given&&b){const a=b.asg[d.given]=b.asg[d.given]||{sub:{}};a.given=!a.given;if(!a.given)a.checked=false;touch(b);render();return}
+  if(d.sub&&b){const[w,s]=d.sub.split('|');const a=b.asg[w];a.sub=a.sub||{};a.sub[s]=!a.sub[s];touch(b);render();return}
+  if(d.checked&&b){const a=b.asg[d.checked];a.checked=!a.checked;touch(b);render();return}
+  if(d.rmstu&&b){arm(t,'rm'+d.rmstu,'Tap again to remove',()=>{b.students=b.students.filter(s=>s.id!==d.rmstu);touch(b);render()});return}
+  if(d.day){t.classList.toggle('on');const n=document.querySelectorAll('#sdays .on').length;$('#sinfo').textContent=n?`${n} day${n>1?'s':''} a week – the 128 classes finish in about ${Math.ceil(TOTAL/n)} weeks.`:'Pick at least one day.';return}
+  if(t.id==='ssave'&&b){const days=[...document.querySelectorAll('#sdays .on')].map(x=>+x.dataset.day);const start=$('#sd').value;
+    if(!start||!days.length){toast('Pick a first class date and at least one day');return}
+    const hol=$('#shol').value.split(/\s+/).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x));b.sched={start,days,hol};touch(b);render();toast('Schedule saved – every class now has a date');return}
+  if(t.id==='bnsave'&&b){const v=$('#bn').value.trim();if(v){b.name=v;touch(b);render();toast('Batch renamed')}return}
+  if(t.id==='bdel'&&b){arm(t,'bdel','Tap again to delete for good',()=>{S.batches=S.batches.filter(x=>x.id!==b.id);dirty.add(b.id);touch();if(db)flush();view='batches';render();toast('Batch deleted')});return}
+  if(t.id==='bkcopy'){const v=$('#bk').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Backup copied')).catch(()=>{$('#bk').select();toast('Select all and copy the text')});return}
+  if(t.id==='rsgo'){restore($('#rs').value);return}
+  if(t.id==='wipe'){arm(t,'wipe','Tap again – this deletes everything',()=>{S.batches.forEach(x=>dirty.add(x.id));S.batches=[];touch();if(db)flush();render();toast('All batches deleted')});return}
+});
+function restore(txt){try{const j=JSON.parse(txt);const list=Array.isArray(j)?j:j.batches;if(!Array.isArray(list))throw 0;let c=0;
+  for(const nb of list){if(!nb||!nb.name||!Array.isArray(nb.students))continue;['done','att','asg','tests','notes'].forEach(k=>nb[k]=nb[k]||{});
+    const old=S.batches.find(x=>x.name===nb.name);if(old){S.batches=S.batches.filter(x=>x!==old);if(old.id!==nb.id)dirty.add(old.id)}nb.id=nb.id||'b-'+uid8();S.batches.push(nb);touch(nb);c++}
+  render();toast(`Restored ${c} batch${c===1?'':'es'}`)}catch(e){toast("That doesn't look like a TVC backup")}}
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset,b=B();
+  if(d.mark&&b){const[k,s]=d.mark.split('|');let v=t.value.trim();b.tests[k]=b.tests[k]||{};if(v===''){delete b.tests[k][s]}else{v=Math.max(0,Math.min(100,Math.round(+v)));b.tests[k][s]=v}touch(b);render();return}
+  if(d.rename&&b){const s=b.students.find(x=>x.id===d.rename);const v=t.value.trim();if(s&&v){s.name=v;touch(b);render()}return}
+  if(d.note&&b){b.notes=b.notes||{};const v=t.value.trim();if(v)b.notes[d.note]=v;else delete b.notes[d.note];touch(b);toast('Note saved');return}
+  if(t.id==='rsf'&&t.files[0]){t.files[0].text().then(restore)}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(f.id==='newb'){const name=$('#nb-name').value.trim();if(!name)return;const list=$('#nb-st').value.split(/\n|,/).map(x=>x.trim()).filter(Boolean);const b=newBatch(name,list);cur=b.id;view='batch';tab='dash';render();toast('Batch created')}
+  if(f.id==='addstu'){const b=B(),v=$('#ns').value.trim();if(b&&v){b.students.push({id:'s'+uid8(),name:v});touch(b);render();toast(v+' added')}}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const pos=e.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(pos,pos)}});
+document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.mon[data-m]')&&e.target.open)openMonth=+e.target.dataset.m},true);
+
+render();
+}
+
+</script>
+</body>
+</html>

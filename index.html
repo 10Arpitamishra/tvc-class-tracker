@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TVC Class Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=Montserrat:wght@400;700&family=Nunito+Sans:wght@400;700&display=swap">
 <style>
 /* VOICE: a calm, practical teacher's register – quick to scan between classes.
    IDEA: the TVC course book + register: green cover, orange speech-bubble ticks.
@@ -152,50 +152,250 @@ table.t th{font-size:13px;color:var(--mut)}
 <div class="ovl" id="ovl"><div class="drawer" id="drawer"></div></div>
 
 <style>
+/* ---------- slides (shared by editor, Present, PDF) ---------- */
+.sx{position:relative;width:1280px;height:720px;overflow:hidden;font-family:Aileron,Arial,sans-serif;color:#24332C;background:#FBFBF8;text-align:left;line-height:1.3}
+.sx .el{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.sx .e-text .tx{overflow-wrap:break-word;outline:none;min-height:1em}
+.sx .tx p{margin:0 0 .4em}.sx .tx ul,.sx .tx ol{margin:.1em 0;padding-left:1.25em}.sx .tx li{margin:.22em 0}.sx .tx ul li::marker{color:#FE6302}.sx .tx ol li::marker{color:#B84400;font-weight:700}
+.sx .e-img img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.sx .e-img{overflow:hidden}
+.sx .ph{flex:1;display:grid;place-content:center;text-align:center;gap:8px;border:4px dashed #9FB8AA;border-radius:inherit;color:#4F6159;font-size:24px;background:#EEF4F0}
+.sx .ph b{font-size:56px}
+.sx .e-shape svg{display:block;overflow:visible}
+.sx .e-table{overflow:hidden}
+.sx .stb{width:100%;border-collapse:collapse;line-height:1.3}
+.sx .stb th,.sx .stb td{padding:.45em .7em;text-align:left;vertical-align:top;border-bottom:2px solid #D3E3D9;background:#FFFFFF;outline:none}
+.sx .stb th{font-weight:700;border-bottom:0}
+.sx .e-quiz{gap:.6em}
+.sx .e-quiz .qq{font-weight:700;color:#053924;font-size:1.15em;line-height:1.25}
+.sx .e-quiz .qo{display:grid;gap:.45em}
+.sx .e-quiz .qopt{display:flex;align-items:center;gap:.6em;background:#FFFFFF;border:2px solid #D3E3D9;border-radius:.6em;padding:.4em .7em;transition:background .3s,color .3s,border-color .3s}
+.sx .e-quiz .ql{flex:none;width:1.6em;height:1.6em;border-radius:50%;background:#E6F0EA;color:#053924;display:grid;place-items:center;font-weight:700;font-size:.85em}
+.sx .e-quiz .qt2{flex:1}
+.sx .e-quiz .qk{display:none;font-weight:700;font-size:.8em;white-space:nowrap}
+.sx .e-quiz.shown .qopt.ok{background:#0F7A45;border-color:#0F7A45;color:#FFFFFF}
+.sx .e-quiz.shown .qopt.ok .ql{background:#FFFFFF;color:#0F7A45}
+.sx .e-quiz.shown .qopt.ok .qk{display:inline}
+.sx .bgi{position:absolute;inset:0;background-size:cover;background-position:center}
+.sx .bgd{position:absolute;inset:0}
+.sx .sft{position:absolute;left:64px;right:64px;bottom:18px;display:flex;justify-content:space-between;font-size:16px;pointer-events:none}
+.sx .slg{position:absolute;background:#FFFFFF;border-radius:14px;padding:6px;display:grid;place-items:center;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.sx .slg img{width:100%;height:100%;object-fit:contain;display:block}
+.sx .slg.sm{width:64px;height:64px}.sx .slg.lg{width:150px;height:150px;border-radius:28px;padding:14px}
+.sx .slg.tr{top:32px;right:40px}.sx .slg.tl{top:32px;left:40px}.sx .slg.br{bottom:32px;right:40px}.sx .slg.bl{bottom:32px;left:40px}
+.sx .slg.up.br,.sx .slg.up.bl{bottom:52px}
+.sx .rvh{opacity:0;visibility:hidden}
+.sx .el,.sx li{transition:opacity .35s ease,visibility .35s}
+body.noscroll{overflow:hidden}
+
+/* ---------- editor ---------- */
+.ed{position:fixed;inset:0;z-index:35;background:var(--bg);display:none;flex-direction:column}
+.ed.on{display:flex}
+.edtop{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--g);color:#fff;flex-wrap:wrap}
+.edtop .btn{min-height:38px;padding:6px 12px}
+.edtop .btn:not(.pri){background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+.edttl{flex:1 1 220px;display:flex;flex-direction:column;min-width:160px}
+.edttl small{font-size:12px;opacity:.8}
+.edttl input{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;min-height:36px;padding:4px 10px;font-weight:600;border-radius:8px;font-size:15px}
+.edtime,.edsave{font-size:13px;opacity:.9;white-space:nowrap}
+.edsave{padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12)}.edsave.err{background:#7a2a12}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:8px;min-width:38px;min-height:38px;font-size:18px;line-height:1;padding:0 8px;color:inherit}
+.edtop .ib{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+.ib:disabled{opacity:.4}
+.menu{position:relative}
+.mlist{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.25);min-width:280px;padding:6px;display:none;z-index:5}
+.mlist.on{display:block}
+.mlist button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:8px;font-weight:500;min-height:40px}
+.mlist button:hover{background:var(--gs)}.mlist hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.mlist .warn{color:var(--red)}
+.edmain{flex:1;display:grid;grid-template-columns:200px minmax(0,1fr) 310px;min-height:0}
+.edlist{overflow-y:auto;padding:10px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px;--ts:.1328}
+.th{border-radius:10px;padding:6px;cursor:pointer;border:2px solid transparent;flex:none}
+.th:hover{background:var(--gs)}.th.on{border-color:var(--o);background:var(--card)}
+.th.hid .thv{opacity:.4}.th.dragging{opacity:.4}
+.th.dropb{box-shadow:0 -4px 0 var(--o)}.th.dropa{box-shadow:0 4px 0 var(--o)}
+.thtop{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:4px}
+.thv{position:relative;width:170px;height:95.6px;overflow:hidden;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.18);background:#fff}
+.thc{width:1280px;height:720px;transform:scale(var(--ts));transform-origin:0 0;pointer-events:none}
+.thh{position:absolute;left:6px;top:6px;background:#000c;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px}
+.tha{display:flex;gap:4px;margin-top:6px}
+.tha button{flex:1;min-height:32px;border:1px solid var(--line);background:var(--card);border-radius:7px;font-size:14px;padding:0;color:inherit}
+.tha button:disabled{opacity:.35}
+.ladd{display:flex;flex-direction:column;gap:6px}
+.edcenter{display:flex;flex-direction:column;min-width:0;min-height:0}
+.edtools{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);overflow-x:auto;align-items:center}
+.edtools button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:38px;padding:4px 10px;font-weight:600;color:inherit;white-space:nowrap}
+.edtools .sp{flex:1}
+#edpt{display:none}
+.stgwrap{flex:1;position:relative;min-height:0;display:grid;place-items:center;overflow:hidden;background:light-dark(#e4ebe6,#08100c);touch-action:none;user-select:none}
+.stgwrap.drop{outline:4px dashed var(--o);outline-offset:-8px}
+.stgbox{position:relative;box-shadow:0 6px 30px rgba(0,0,0,.25);background:#fff}
+.stgin{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+.stgin .el{cursor:move}
+.stgin .el:hover{outline:calc(1.5px / var(--k)) dashed rgba(254,99,2,.7)}
+.stgin .el.editing{cursor:text;user-select:text;outline:calc(2px / var(--k)) solid #1a73e8}
+.stgin .el.editing .tx,.stgin .el.editing td,.stgin .el.editing th{user-select:text;-webkit-user-select:text}
+.selb{position:absolute;display:none;pointer-events:none;outline:calc(2px / var(--k)) solid #FE6302;z-index:50}
+.selb.editing{outline-color:#1a73e8}
+.selb .hd{position:absolute;width:calc(14px / var(--k));height:calc(14px / var(--k));background:#fff;border:calc(2px / var(--k)) solid #FE6302;border-radius:50%;pointer-events:auto;touch-action:none}
+@media (pointer:coarse){.selb .hd{width:calc(26px / var(--k));height:calc(26px / var(--k))}}
+/* handles sit just outside the box so they never cover the text you tap */
+.hd.nw{left:0;top:0;cursor:nwse-resize;transform:translate(-85%,-85%)}.hd.n{left:50%;top:0;cursor:ns-resize;transform:translate(-50%,-85%)}.hd.ne{left:100%;top:0;cursor:nesw-resize;transform:translate(-15%,-85%)}.hd.e{left:100%;top:50%;cursor:ew-resize;transform:translate(-15%,-50%)}
+.hd.se{left:100%;top:100%;cursor:nwse-resize;transform:translate(-15%,-15%)}.hd.s{left:50%;top:100%;cursor:ns-resize;transform:translate(-50%,-15%)}.hd.sw{left:0;top:100%;cursor:nesw-resize;transform:translate(-85%,-15%)}.hd.w{left:0;top:50%;cursor:ew-resize;transform:translate(-85%,-50%)}
+.ednotes{border-top:1px solid var(--line);padding:6px 10px 10px}
+.ednotes label{font-size:13px;font-weight:600;color:var(--mut)}
+.ednotes textarea{width:100%;min-height:64px;max-height:22vh;resize:vertical;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 10px;font-size:15px}
+.edpanel{overflow-y:auto;border-left:1px solid var(--line);padding:0 12px 30px;background:var(--card)}
+.phd{position:sticky;top:0;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}
+.phd b{font:700 17px Outfit,sans-serif}.pclose{display:none}
+.pgrp{padding:10px 0;border-bottom:1px solid var(--line)}
+.pgrp h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 8px;font-family:Inter,sans-serif}
+.hint{font-size:13px;color:var(--mut);margin:0 0 8px}
+.tbar{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+.tbar button{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:36px;padding:4px 10px;font-size:14px;color:inherit}
+.tbar button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.tbar button.warn{color:var(--red)}
+.lb2{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+.edpanel .inp{min-height:38px;padding:6px 10px;font-size:15px}
+.edpanel select.inp{padding-right:4px}
+.stepper{display:flex;gap:4px}.stepper button{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-width:44px;font-weight:700;color:inherit}.stepper input{text-align:center}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--o)}
+.sws{display:flex;flex-wrap:wrap;gap:5px}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}
+.sw.on{outline:3px solid var(--o);outline-offset:1px}
+.swn{background:var(--card);font-size:14px;color:var(--mut)}
+.swc{width:28px;height:28px;border-radius:50%;border:2px dashed var(--mut);display:grid;place-items:center;font-size:16px;cursor:pointer;position:relative;overflow:hidden}
+.swc input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.gsw{font-size:12.5px!important;font-weight:600}
+.g4i{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.g3i{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.g2i{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ni{font-size:12px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;gap:3px}.ni .inp{padding:4px 6px;color:var(--ink)}
+.qrow{display:flex;gap:6px;align-items:center;margin:5px 0}.qrow input[type=radio]{width:20px;height:20px;accent-color:#0F7A45}.qrow .inp{flex:1}
+input[type=range]{width:100%;accent-color:var(--o)}
+.edsnack{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);background:#14201a;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:.2s;z-index:45}
+.edsnack.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.edsnack button{background:var(--o);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:700}
+@media (max-width:900px){
+  .edmain{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .edlist{position:fixed;left:0;right:0;bottom:0;height:128px;flex-direction:row;overflow-x:auto;overflow-y:hidden;border:0;border-top:1px solid var(--line);background:var(--card);z-index:3;padding:6px 8px;--ts:.0875;align-items:flex-start}
+  .thv{width:112px;height:63px}.th{padding:4px}.tha button{min-height:28px;font-size:12px}
+  .ladd{flex-direction:column;justify-content:center;min-width:120px;align-self:center}.ladd .btn{min-height:38px;padding:4px 8px;font-size:13px}
+  .edcenter{padding-bottom:128px}
+  .edpanel{position:fixed;left:0;right:0;bottom:0;max-height:62vh;border:0;border-top:2px solid var(--o);border-radius:16px 16px 0 0;z-index:6;transform:translateY(105%);transition:transform .25s;box-shadow:0 -12px 40px rgba(0,0,0,.25)}
+  .edpanel.open{transform:none}.pclose{display:inline-block}
+  #edpt{display:inline-block;background:var(--o);color:#fff;border-color:var(--o)}
+  .edtime{display:none}.edttl{flex-basis:100%;order:9}
+  .ednotes textarea{min-height:44px}
+}
+@media (max-width:600px){
+  .edtop{gap:6px;padding:6px 8px}.edtop .btn{min-height:36px;padding:4px 10px;font-size:14px}.edtop .ib{min-width:36px;min-height:36px}
+  .edttl small{display:none}.edttl input{min-height:32px;font-size:14px}
+  .edtools{padding:6px}.edtools button{min-height:36px;padding:2px 8px;font-size:14px}
+  .ednotes{padding:4px 8px 6px}.ednotes label{display:none}
+}
+
+/* ---------- dialogs, banner ---------- */
+.dlg{position:fixed;inset:0;background:rgba(5,20,14,.6);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
+.dlg.on{display:flex}
+.dbox{background:var(--card);color:var(--ink);border-radius:16px;padding:18px 20px;width:min(520px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dbox.wide{width:min(920px,100%)}
+.dbox h3{font-size:20px;margin-bottom:10px}
+.dbody p{margin:0 0 10px}
+.dbtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:8px}
+.lcard{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:13.5px;text-align:left;color:inherit}
+.lcard:hover,.lcard:focus-visible{border-color:var(--o)}
+.lthumb{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;container-type:inline-size;position:relative;background:#fff}
+.lthc{width:1280px;height:720px;transform:scale(calc(100cqw / 1280px));transform-origin:0 0;pointer-events:none;position:absolute;left:0;top:0}
+@supports not (width:1cqw){.lthc{transform:scale(.125)}}
+.emg{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.emb{font-size:28px;min-height:52px;border:1px solid var(--line);background:var(--bg);border-radius:10px}
+.edbanner{position:fixed;left:0;right:0;top:0;z-index:80;background:#7a2a12;color:#fff;padding:8px 14px;display:none;gap:12px;align-items:center;font-size:14px}
+.edbanner.on{display:flex}.edbanner span{flex:1}.edbanner button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:6px 10px}
+.pill.ed{background:var(--os);color:light-dark(#b34700,#ffb27a)}
+.vgrid{display:grid;grid-template-columns:1fr 1.4fr 1fr 1.8fr;gap:6px}
+@media (max-width:600px){.vgrid{grid-template-columns:1fr 1fr}.vgrid>span:nth-child(n+3):nth-child(-n+4){display:none}}
+
+/* ---------- Present ---------- */
 .show{position:fixed;inset:0;background:#06140e;z-index:40;display:none;flex-direction:column}
 .show.on{display:flex}
-.deck{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-.deck::-webkit-scrollbar{display:none}
-.deck:focus,.deck:focus-visible{outline:none}
-.sl{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;padding:14px}
-.card16{width:min(100%,calc((100vh - 90px)*16/9));aspect-ratio:16/9;background:#fff;color:#14201a;border-radius:14px;container-type:inline-size;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:5cqw 6cqw 4cqw}
-.card16 .lb{font:600 1.6cqw/1.2 Inter,sans-serif;color:#b34700;letter-spacing:.01em}
-.card16 h2{font:700 4.3cqw/1.08 Outfit,sans-serif;color:#0a3d2a;margin:1cqw 0 2.4cqw}
-.card16 .bd{font-size:2.35cqw;line-height:1.42;flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:safe center;padding-bottom:3cqw}
-.card16 .cols{columns:2;column-gap:4cqw}.card16 .cols li{margin:0 0 1cqw;break-inside:avoid}
-.card16 ul{margin:0;padding-left:3cqw}.card16 li{margin:.7cqw 0}
-.card16 .ft{position:absolute;left:6cqw;right:6cqw;bottom:2.2cqw;display:flex;justify-content:space-between;font-size:1.3cqw;color:#7b8a81}
-.card16 .ft img{height:2.6cqw}
-.card16.cov{background:#0a3d2a;color:#fff;justify-content:center}
-.card16.cov h2{color:#fff;font-size:5.6cqw;max-width:80%}
-.card16.cov .lb{color:#ffb27a;font-size:2cqw}
-.card16.cov .bd{flex:none;color:#cfe3d6;font-size:2.3cqw}
-.card16.cov .bub{position:absolute;right:6cqw;top:6cqw;width:12cqw;height:12cqw;border-radius:3cqw;background:#fff;display:grid;place-items:center}
-.card16.cov .bub img{width:9cqw}
-.card16.cov .ft{color:#9fc2ad}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6cqw}
-.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2cqw}.tiles.four span{font-size:1.8cqw;line-height:1.3}.tiles.four>div{padding:1.4cqw 1.6cqw}.tiles.four b{font-size:2.4cqw}
-.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.tiles>div{background:#e9f3ed;border-radius:1.4cqw;padding:2cqw 2.2cqw}
-.tiles b{display:block;font:700 2.9cqw/1.15 Outfit,sans-serif;color:#0a3d2a;margin-bottom:.5cqw}
-.tiles span{font-size:2.15cqw;color:#33463c}
-.qt{font:600 3cqw/1.3 Outfit,sans-serif;color:#0a3d2a;border-left:.6cqw solid #ff6a00;padding-left:2cqw;margin:1.6cqw 0}
-.box{background:#fff0e5;border-radius:1.4cqw;padding:2cqw 2.4cqw;margin-top:1.4cqw}
-.card16 .wrong{color:#c62828}.card16 .right{color:#0f5a3d}
-.ctr{display:flex;align-items:center;gap:10px;padding:8px 14px 12px;color:#cfe3d6}
-.ctr button{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;min-width:44px;height:44px;padding:0 14px;font-weight:600}
-.ctr .sp{flex:1;text-align:center;font-size:14px}
+.pdeck{flex:1;display:grid;place-items:center;min-height:0;overflow:hidden;outline:none;touch-action:pan-y}
+.pbox{position:relative;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.pin{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+.pnotes{display:none;background:#0f1f18;color:#e7efe9;padding:10px 16px;max-height:26vh;overflow:auto;white-space:pre-wrap;font-size:16px;border-top:1px solid #25342d}
+.pnotes.on{display:block}
+.pblank{position:fixed;inset:0;background:#000;z-index:45;display:none;cursor:pointer}
+.pblank.on{display:block}
+.ctr{display:flex;align-items:center;gap:8px;padding:8px 12px 12px;color:#cfe3d6;flex-wrap:wrap}
+.ctr button{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;min-width:44px;height:44px;padding:0 12px;font-weight:600}
+.ctr .sp{flex:1;text-align:center;font-size:14px;min-width:150px}
+@media (max-width:600px){.ctr .opt{display:none}}
+
+/* ---------- print / PDF ---------- */
+#printArea{display:none}
+#printArea.on{display:block;position:fixed;left:-30000px;top:0}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{background:#fff!important;margin:0!important;padding:0!important;overflow:visible!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea.on{position:static;left:0}
+  .pslide{width:1280px;height:720px;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid}
+  .pslide:last-child{break-after:auto;page-break-after:auto}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+
 </style>
 <div class="show" id="show" aria-label="Class presentation">
-  <div class="deck" id="deck" tabindex="0"></div>
+  <div class="pdeck" id="deck" tabindex="0"></div>
+  <div class="pnotes" id="pnotes" aria-live="polite"></div>
   <div class="ctr">
     <button id="sx" aria-label="Close presentation">✕ Close</button>
     <button id="sp" aria-label="Previous slide">‹</button>
-    <span class="sp" id="sn"></span>
+    <span class="sp" id="sn" aria-live="polite"></span>
     <button id="sn2" aria-label="Next slide">›</button>
-    <button id="sf">Full screen</button>
+    <button id="pn" class="opt" title="Speaker notes (N)">Notes</button>
+    <button id="pw" class="opt" title="Open notes in a separate window for a second screen">Notes window</button>
+    <button id="pb" class="opt" title="Blank the screen (B)">Blank</button>
+    <button id="sf" title="Full screen (F)">Full screen</button>
   </div>
+  <div class="pblank" id="pblank" title="Click or press B to come back"></div>
 </div>
+<div class="ed" id="ed" aria-label="Slide editor">
+  <div class="edtop">
+    <button class="btn" id="edback">‹ Back</button>
+    <div class="edttl"><small id="edcls"></small><input id="edtitle" aria-label="Deck name" placeholder="Deck name"></div>
+    <span class="edtime" id="edtime"></span>
+    <button class="ib" id="edundo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+    <button class="ib" id="edredo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
+    <span class="edsave" id="edsave" aria-live="polite">Saved</span>
+    <button class="btn pri" id="edplay">▶ Present</button>
+    <div class="menu"><button class="btn" id="edmore" aria-haspopup="true">More ▾</button>
+      <div class="mlist" id="edmenu">
+        <button data-m="present0">▶ Present from slide 1</button>
+        <button data-m="pdf">⬇ Download PDF (print)</button>
+        <button data-m="json">⬇ Export these slides (.json)</button>
+        <button data-m="import">⬆ Import slides (.json)…</button>
+        <button data-m="copyfrom">⧉ Copy a slide from another class…</button><hr>
+        <button data-m="plan">✎ Edit lesson plan</button>
+        <button data-m="regen">↻ Regenerate slides from the lesson plan…</button><hr>
+        <button data-m="resetslide">Reset this slide</button>
+        <button data-m="resetall" class="warn">Reset the whole class to the original…</button>
+      </div></div>
+  </div>
+  <div class="edmain">
+    <aside class="edlist" id="edlist" aria-label="Slides"></aside>
+    <section class="edcenter">
+      <div class="edtools" role="toolbar" aria-label="Insert">
+        <button data-ins="text">T Text</button><button data-ins="image">🖼 Image</button><button data-ins="rect">▭ Box</button><button data-ins="circle">◯ Circle</button><button data-ins="line">— Line</button><button data-ins="arrow">→ Arrow</button><button data-ins="emoji">😀 Emoji</button><button data-ins="table">▦ Table</button><button data-ins="quiz">❓ Quiz</button><span class="sp"></span><button id="edpt">⚙ Edit panel</button>
+      </div>
+      <div class="stgwrap" id="stgwrap"><div class="stgbox" id="stgbox"><div class="stgin" id="stgin"></div></div></div>
+      <div class="ednotes"><label for="ednotes">Speaker notes (only you see these)</label><textarea id="ednotes" placeholder="Your teacher script for this slide…"></textarea></div>
+    </section>
+    <aside class="edpanel" id="edpanel" aria-label="Properties"></aside>
+  </div>
+  <div class="edsnack" id="edsnack" role="status"><span></span><button>Undo</button></div>
+</div>
+<div class="dlg" id="dlg"></div>
+<div class="edbanner" id="edbanner" role="alert"><span></span><button id="edbx">Dismiss</button></div>
 <div class="toast" id="toast"></div>
 <script>
 /* The Verbal Company – 8-month English communication course (128 classes).
@@ -587,7 +787,8 @@ const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const info=n=>{const w=Math.ceil(n/4),d=(n-1)%4+1,m=Math.ceil(w/4);return{n,w,d,m,W:WEEKS[w-1],M:MONTHS[m-1]}};
 const kind=n=>{const{w,d}=info(n);return d===4&&w%4===0?'t':['','g','c','s','r'][d]};
 const KLABEL={g:'Grammar',c:'Conversation',s:'Speaking day',r:'Review & writing',t:'Test'};
-function title(n){const{w,m,W}=info(n),k=kind(n);
+function title(n){const o=typeof ED!=='undefined'&&ED.plans[n];if(o&&o.title)return o.title;return baseTitle(n)}
+function baseTitle(n){const{w,m,W}=info(n),k=kind(n);
   if(n===1)return'Welcome, placement test & introductions';
   if(k==='g')return W.g+' — '+W.t;
   if(k==='c')return'Idioms, phrasal verbs & conversation practice — '+W.t;
@@ -598,7 +799,7 @@ function weekly(w){const W=WEEKS[w-1],M=MONTHS[Math.ceil(w/4)-1];
   return`Weekly assignment ${w}: (1) Write 100–150 words on '${W.sp}' using ${W.g}. (2) Record a ${M.len} voice note on the same topic. (3) Use all 6 words, 1 idiom and 1 phrasal verb from Week ${w}.`}
 const GROUP=['1 student: the teacher plays the partner, then swaps roles.','2 students: pair work, then swap roles and repeat with a new situation.','3 students: rotate Speaker → Questioner → Observer; the Observer notes 2 strengths and 1 correction on the feedback checklist.'];
 
-function plan(n){
+function basePlan(n){
   const I=info(n),{w,d,m,W,M}=I,k=kind(n);
   const v=W.v.map(pair),id=W.i.map(pair),ph=W.p.map(pair),words=v.map(x=>x[0]).join(', ');
   const P={...I,k,title:title(n),v,id,ph,rule:W.r,ex:W.ex,mis:W.m,group:GROUP,asg:weekly(w)};
@@ -649,8 +850,15 @@ function plan(n){
     P.assess=`Month ${m} test out of 100 (written 40 + speaking 60) – record marks in the Tests tab.`+(n===128?' Record the final exam separately.':'');
     P.hw=(n===128?'Share a 1-minute reflection voice note on your English journey. ':'Rewrite every corrected sentence from your test. ')+P.asg;
   }
+  P.g=W.g;P.sp=W.sp;P.formula='';P.roleplay='';P.testnotes='';P.review=BANK[4][(w-1)%4];
+  P.v=v.map(x=>[x[0],x[1],'','']);
+  P.rubric=k==='t'?[['Fluency','Smooth delivery'],['Grammar',"This month's structures"],['Vocabulary','Words, idioms, phrasal verbs'],['Pronunciation & confidence','Voice, posture, eye contact']]
+    :[['Fluency · 5','Smooth, few long pauses'],['Grammar · 5',W.g],['Vocabulary · 5',"This week's words, idioms, phrasal verbs"],['Pronunciation & confidence · 5','Clear sounds, voice, posture, eye contact']];
   return P;
 }
+function plan(n){const P=basePlan(n),o=typeof ED!=='undefined'&&ED.plans[n];
+  if(o)for(const k in o)P[k]=JSON.parse(JSON.stringify(o[k]));
+  P.title=title(n);P.v=(P.v||[]).map(x=>[x[0]||'',x[1]||'',x[2]||'',x[3]||'']);return P}
 
 /* ---------- state & saving ---------- */
 const LS='tvc-tracker-v1';
@@ -717,6 +925,7 @@ function render(){
   else if(view==='plans')app.innerHTML=plansView();
   else if(view==='settings')app.innerHTML=settingsView();
   else{view='batches';app.innerHTML=batchesView()}
+  afterRender();
 }
 function batchesView(){
   const cards=S.batches.map(b=>{const dc=doneCount(b),nx=nextClass(b);
@@ -752,7 +961,7 @@ function dash(b){
     wk=`<div class="card"><h3>This week</h3>${list.length?list.map(n=>`<div class="mrow" data-plan="${n}"><span><b>#${n}</b> ${esc(title(n))}</span><span class="pill${b.done[n]?'':' o'}">${b.done[n]?'Done':nice(ds[n-1])}</span></div>`).join(''):'<p class="mut">No classes scheduled this week.</p>'}</div>`}
   const nxt=nx?(()=>{const I=info(nx);return`<div class="card next"><span class="mut sm">Next class to teach</span><div class="sm" style="margin-top:6px">Class ${nx} · Week ${I.w} · Day ${I.d}${ds?' · '+nice(ds[nx-1]):''}</div><h2>${esc(title(nx))}</h2>
     ${ds?'':'<p class="mut sm" style="margin:0 0 12px">Set a schedule to get class dates.</p>'}
-    <div class="row"><button class="btn pri" data-present="${nx}">Present slides</button><button class="btn" data-plan="${nx}">Lesson plan</button><button class="btn grn" data-done="${nx}">Mark as done</button></div></div>`})():`<div class="card next"><h2>All 128 classes are done 🎓</h2><p class="mut">Record final exam marks in the Tests tab.</p></div>`;
+    <div class="row"><button class="btn pri" data-present="${nx}">Present slides</button><button class="btn" data-edit="${nx}">Edit slides</button><button class="btn" data-plan="${nx}">Lesson plan</button><button class="btn grn" data-done="${nx}">Mark as done</button></div></div>`})():`<div class="card next"><h2>All 128 classes are done 🎓</h2><p class="mut">Record final exam marks in the Tests tab.</p></div>`;
   return`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))">${nxt}
   <div class="card"><div class="row" style="justify-content:space-between"><h3>Progress by month</h3><button class="btn ghost sm" data-tab="classes">View classes</button></div>${months}</div>
   <div class="card"><h3>Assignments to check <span class="pill o">${toCheck.length}</span></h3>${toCheck.length?toCheck.map(w=>`<div class="mrow" data-tab="asg"><span>Week ${w} · ${esc(WEEKS[w-1].t)}</span><span class="mut sm">${subCount(b,w)}/${b.students.length} in</span></div>`).join(''):'<p class="mut">Nothing waiting – mark an assignment as given in the Assignments tab.</p>'}</div>
@@ -761,10 +970,10 @@ const subCount=(b,w)=>{const a=b.asg[w];return a?b.students.filter(s=>a.sub&&a.s
 
 function classes(b){
   const ds=dates(b),[wa,wz]=weekRange();
-  const F=[['all','All'],['todo','Not done'],['done','Done'],['week','This week'],['speak','Speaking days'],['test','Tests']];
+  const F=[['all','All'],['todo','Not done'],['done','Done'],['week','This week'],['speak','Speaking days'],['test','Tests'],['edited','Edited only']];
   const nx=nextClass(b),nm=openMonth||(nx?Math.ceil(nx/16):8);
   const show=n=>{const k=kind(n),dn=!!b.done[n];
-    if(filter==='todo')return!dn;if(filter==='done')return dn;if(filter==='speak')return k==='s';if(filter==='test')return k==='t';
+    if(filter==='edited')return isEdited(n);if(filter==='todo')return!dn;if(filter==='done')return dn;if(filter==='speak')return k==='s';if(filter==='test')return k==='t';
     if(filter==='week')return ds&&ds[n-1]>=wa&&ds[n-1]<=wz;return true};
   let out=`<div class="chips">${F.map(([k,l])=>`<button class="chip${filter===k?' on':''}" data-filter="${k}">${l}</button>`).join('')}</div>`;
   if(filter==='week'&&!ds)return out+'<div class="card empty"><p>Set a schedule first to see this week\'s classes.</p><button class="btn pri" data-tab="sched">Set schedule</button></div>';
@@ -773,12 +982,12 @@ function classes(b){
     for(let w=(m-1)*4+1;w<=m*4;w++){let wr='';
       for(let n=(w-1)*4+1;n<=w*4;n++){if(b.done[n])c++;if(!show(n))continue;any=true;const k=kind(n),I=info(n);
         wr+=`<div class="cls${b.done[n]?' done':''}"><button class="tick${b.done[n]?' on':''}" data-tick="${n}" aria-label="${b.done[n]?'Untick':'Tick'} class ${n}" aria-pressed="${!!b.done[n]}">${b.done[n]?TICK:''}</button>
-        <div><div class="ttl">${esc(title(n))}</div><div class="meta"><span><b>#${n}</b> Day ${I.d}</span>${k==='s'?'<span class="pill o">Speaking day</span>':''}${k==='t'?'<span class="pill r">Test</span>':''}${n===nx?'<span class="pill">Next</span>':''}${ds?`<span>${nice(ds[n-1])}</span>`:''}${b.done[n]?`<span>Taught ${nice(b.done[n])}</span>`:''}</div>
+        <div><div class="ttl">${esc(title(n))}</div><div class="meta"><span><b>#${n}</b> Day ${I.d}</span>${k==='s'?'<span class="pill o">Speaking day</span>':''}${k==='t'?'<span class="pill r">Test</span>':''}${n===nx?'<span class="pill">Next</span>':''}${isEdited(n)?'<span class="pill ed">Edited</span>':''}${ds?`<span>${nice(ds[n-1])}</span>`:''}${b.done[n]?`<span>Taught ${nice(b.done[n])}</span>`:''}</div>
         <div class="row"><div class="att">${b.students.map(s=>{const v=b.att[n]&&b.att[n][s.id];return`<button class="st${v===1?' p':v===0?' a':''}" data-att="${n}|${s.id}" title="${esc(s.name)}: ${v===1?'present':v===0?'absent':'not marked'}" aria-label="${esc(s.name)} ${v===1?'present':v===0?'absent':'attendance not marked'}">${esc(ini(s.name))}</button>`}).join('')}</div>
-        <div class="acts"><button class="btn" data-plan="${n}">Plan</button><button class="btn" data-present="${n}">Present</button></div></div></div></div>`}
+        <div class="acts"><button class="btn" data-present="${n}">Present</button><button class="btn" data-edit="${n}">Edit slides</button><button class="btn" data-editplan="${n}">Edit plan</button><button class="btn ghost" data-plan="${n}">Plan</button></div></div></div></div>`}
       if(wr)rows+=`<div class="wk">Week ${w} <span>· ${esc(WEEKS[w-1].t)}</span></div>`+wr}
     if(rows)out+=`<details class="mon" data-m="${m}" ${(filter!=='all'||m===nm)?'open':''}><summary><span class="mnum">${m}</span><span><b>Month ${m}</b><br><span class="mut sm">${esc(M.t)}</span></span><span class="pill">${c}/16</span></summary>${rows}</details>`});
-  if(!any)out+='<div class="card empty mut">No classes match this filter.</div>';
+  if(!any)out+=`<div class="card empty mut">${filter==='edited'?'No edited classes yet – use Edit slides or Edit plan on any class.':'No classes match this filter.'}</div>`;
   return out+'<p class="mut sm">Tap a student\'s letter to mark present → absent → clear. Tap the box to tick a class as taught.</p>'}
 
 function asg(b){
@@ -823,21 +1032,22 @@ function sched(b){
   ${ds?`<p style="margin-top:14px">Class 1: <b>${nice(ds[0])} ${ds[0].slice(0,4)}</b> · Class 128: <b>${nice(ds[TOTAL-1])} ${ds[TOTAL-1].slice(0,4)}</b></p>`:''}</div>`}
 
 function plansView(){
-  const ql=q.toLowerCase();let out=`<div class="bhead"><div style="flex:1"><h1>Lesson plans</h1><p class="mut" style="margin:6px 0 0">All 128 classes – objective, flow, activities, assignment and slides for each one.</p></div>
+  const ql=q.toLowerCase();let out=`<div class="bhead"><div style="flex:1"><h1>Lesson plans</h1><p class="mut" style="margin:6px 0 0">All 128 classes – objective, flow, activities, assignment and slides for each one. Search includes your own edits.</p></div>
   <input class="inp" id="q" placeholder="Search a topic, grammar point or word" value="${esc(q)}" style="max-width:340px"></div>`;
   MONTHS.forEach((M,i)=>{let rows='';for(let n=i*16+1;n<=i*16+16;n++){const W=info(n).W,t=title(n);
-      if(ql&&!(t+' '+W.t+' '+W.v.join(' ')+' '+W.i.join(' ')+' '+W.p.join(' ')).toLowerCase().includes(ql))continue;
-      rows+=`<div class="cls" style="grid-template-columns:52px minmax(0,1fr)"><span class="pill" style="align-self:start">#${n}</span><div><div class="ttl">${esc(t)}</div><div class="meta">Week ${info(n).w} · Day ${info(n).d} · ${KLABEL[kind(n)]}</div><div class="row"><button class="btn" data-plan="${n}">Lesson plan</button><button class="btn" data-present="${n}">Present</button></div></div></div>`}
+      if(ql&&!planText(n).includes(ql))continue;
+      rows+=`<div class="cls" style="grid-template-columns:52px minmax(0,1fr)"><span class="pill" style="align-self:start">#${n}</span><div><div class="ttl">${esc(t)}</div><div class="meta">Week ${info(n).w} · Day ${info(n).d} · ${KLABEL[kind(n)]}${isEdited(n)?' <span class="pill ed">Edited</span>':''}</div><div class="row"><button class="btn" data-plan="${n}">Lesson plan</button><button class="btn" data-present="${n}">Present</button><button class="btn" data-edit="${n}">Edit slides</button><button class="btn" data-editplan="${n}">Edit plan</button></div></div></div>`}
     if(rows)out+=`<details class="mon" ${ql||i===0?'open':''}><summary><span class="mnum">${i+1}</span><span><b>Month ${i+1}</b><br><span class="mut sm">${esc(M.t)}</span></span><span class="pill">16 classes</span></summary>${rows}</details>`});
   return out}
 
 function settingsView(){
   return`<div class="bhead"><h1>Backup &amp; settings</h1></div><div class="grid">
-  <div class="card"><h3>Where your data lives</h3><p>Batches save to your Claude account when you're signed in, so they follow you to your phone and laptop. A copy also stays on this device.</p><p class="mut sm">Status: <span id="sync2">${esc($('#sync').textContent)}</span></p></div>
-  <div class="card"><h3>Back up</h3><p class="mut sm">Copy this text and keep it somewhere safe (email it to yourself, a note, WhatsApp).</p><textarea class="inp" id="bk" readonly style="min-height:110px;font-size:12px">${esc(JSON.stringify(S))}</textarea><button class="btn pri" id="bkcopy" style="margin-top:10px">Copy backup</button></div>
-  <div class="card"><h3>Restore</h3><p class="mut sm">Paste a backup or choose a backup .json/.txt file. Batches with the same name are replaced; others are kept.</p><textarea class="inp" id="rs" placeholder="Paste backup here"></textarea>
+  <div class="card"><h3>Where your data lives</h3><p>${db?"Batches save to your Claude account when you're signed in, so they follow you to your phone and laptop. A copy also stays on this device.":"Everything is saved in this browser on this device. To use it on another phone, laptop or browser, copy a backup here and restore it there."}</p><p class="mut sm">Slide edits, lesson-plan edits and pictures are kept in this browser's storage and are included in the backup.</p><p class="mut sm">Status: <span id="sync2">${esc($('#sync').textContent)}</span></p></div>
+  <div class="card"><h3>Back up</h3><p class="mut sm">One backup holds your batches, ticks, attendance, assignments, marks <b>and</b> your slide and lesson-plan edits. Keep it somewhere safe (email it to yourself, a note, WhatsApp).</p><p class="sm" id="bkinfo"></p><textarea class="inp" id="bk" readonly style="min-height:110px;font-size:12px"></textarea><div class="row" style="margin-top:10px"><button class="btn pri" id="bkcopy">Copy backup</button><button class="btn" id="bkdl">Download backup file</button></div></div>
+  <div class="card"><h3>Restore</h3><p class="mut sm">Paste a backup or choose a backup .json/.txt file. You'll see what it contains before anything changes. Batches with the same name are replaced; others are kept. Old backups work too.</p><textarea class="inp" id="rs" placeholder="Paste backup here"></textarea>
   <div class="row" style="margin-top:10px"><button class="btn pri" id="rsgo">Restore</button><label class="btn" style="display:inline-flex;align-items:center">Choose file<input type="file" id="rsf" accept=".json,.txt,application/json,text/plain" hidden></label></div></div>
-  <div class="card"><h3>Start over</h3><p class="mut sm">Deletes every batch on this device and in your account.</p><button class="btn warn" id="wipe">Delete all batches</button></div></div>`}
+  ${editsCard()}
+  <div class="card"><h3>Start over</h3><p class="mut sm">Deletes every batch on this device and in your account. Slide edits are kept (delete them in the card above).</p><button class="btn warn" id="wipe">Delete all batches</button></div></div>`}
 
 /* ---------- lesson plan drawer ---------- */
 function mistake(s){const k=s.indexOf('→');if(k<0)return esc(s);const a=s.slice(0,k).trim(),b=s.slice(k+1).trim();const m=a.match(/^(.*?)('.*')$/);
@@ -847,68 +1057,31 @@ function openPlan(n){
   const sec=(h,c)=>`<div class="sec"><h3>${h}</h3>${c}</div>`;
   const li=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
   let h=`<div class="dh"><div style="flex:1"><div class="mut sm">Class ${n} · Month ${P.m} · Week ${P.w} · Day ${P.d} · ${KLABEL[P.k]}</div><h2>${esc(P.title)}</h2><div class="mut sm">${esc(P.M.t)}</div></div><button class="x" data-close aria-label="Close">×</button></div><div class="pl">
-  <div class="row" style="margin-bottom:12px"><button class="btn pri" data-present="${n}">Present slides</button>${b?`<button class="btn${b.done[n]?' grn':''}" data-tick="${n}">${b.done[n]?'Taught ✓ (tap to undo)':'Mark as taught'}</button>`:''}${n>1?`<button class="btn ghost" data-plan="${n-1}">‹ Class ${n-1}</button>`:''}${n<TOTAL?`<button class="btn ghost" data-plan="${n+1}">Class ${n+1} ›</button>`:''}</div>`;
+  <div class="row" style="margin-bottom:12px"><button class="btn pri" data-present="${n}">Present slides</button><button class="btn" data-edit="${n}">Edit slides</button><button class="btn" data-editplan="${n}">Edit lesson plan</button>${b?`<button class="btn${b.done[n]?' grn':''}" data-tick="${n}">${b.done[n]?'Taught ✓ (tap to undo)':'Mark as taught'}</button>`:''}${n>1?`<button class="btn ghost" data-plan="${n-1}">‹ Class ${n-1}</button>`:''}${n<TOTAL?`<button class="btn ghost" data-plan="${n+1}">Class ${n+1} ›</button>`:''}</div>`;
   h+=sec('Objective',`<p style="margin:0">${esc(P.obj)}</p>`);
-  h+=sec('Grammar',`<b>${esc(P.W.g)}</b><p style="margin:6px 0 0">${esc(P.rule)}</p>`);
-  h+=sec('Vocabulary',`<div class="wd">${P.v.map(([a,c])=>`<div><b>${esc(a)}</b><span class="sm">${esc(c)}</span></div>`).join('')}</div>`);
+  h+=sec('Grammar',`<b>${esc(P.g)}</b><p style="margin:6px 0 0">${esc(P.rule)}</p>${P.formula?`<p style="margin:6px 0 0"><b>Formula:</b> ${esc(P.formula)}</p>`:''}`);
+  h+=sec('Vocabulary',`<div class="wd">${P.v.map(([a,c,p,x])=>`<div><b>${esc(a)}${p?` <span class="sm" style="color:var(--o)">${esc(p)}</span>`:''}</b><span class="sm">${esc(c)}</span>${x?`<span class="sm mut" style="display:block">${esc(x)}</span>`:''}</div>`).join('')}</div>`);
   h+=sec('Idioms',li(P.id.map(([a,c])=>`<b>${esc(a)}</b> – ${esc(c)}`)));
   h+=sec('Phrasal verbs',li(P.ph.map(([a,c])=>`<b>${esc(a)}</b> – ${esc(c)}`)));
   h+=sec('Teaching explanation & flow',`<ol class="flow">${P.flow.map(([a,mn,t])=>`<li><b>${esc(a)} (${mn} min):</b> ${esc(t)}</li>`).join('')}</ol>`);
-  h+=sec('Activities',P.acts.map(a=>`<div class="act">${esc(a)}</div>`).join(''));
+  if(P.roleplay)h+=sec('Role-play script',`<p style="margin:0;white-space:pre-wrap">${esc(P.roleplay)}</p>`);
+  h+=sec('Activities',P.acts.map(a=>`<div class="act">${esc(a)}</div>`).join('')+(P.k==='r'||ED.plans[n]&&ED.plans[n].review?`<div class="act"><b>Review game:</b> ${esc(P.review)}</div>`:''));
   h+=sec('Examples',li(P.ex.map(esc)));
   h+=sec('Speaking activity',`<p style="margin:0">${esc(P.speak)}</p>`);
   h+=sec('Pair / group instructions (1–3 students)',li(P.group.map(esc)));
   h+=sec('Individual task',`<p style="margin:0">${esc(P.task)}</p>`);
   h+=sec('Common mistakes',li(P.mis.map(mistake)));
   h+=sec('Assessment',`<p style="margin:0">${esc(P.assess)}</p>`);
+  if(P.k==='s'||P.k==='t')h+=sec('Speaking rubric',li(P.rubric.map(([a,c])=>`<b>${esc(a)}</b> – ${esc(c)}`)));
+  if(P.testnotes)h+=sec('Test notes',`<p style="margin:0;white-space:pre-wrap">${esc(P.testnotes)}</p>`);
   h+=sec(P.k==='r'||P.k==='t'?'Homework & weekly assignment':'Homework / assignment',`<p style="margin:0">${esc(P.hw)}</p>`);
+  h+=classNotesHTML(n);
   if(b)h+=sec('My notes for this batch',`<textarea class="inp" data-note="${n}" placeholder="What went well, who needs help, what to revise…">${esc((b.notes||{})[n]||'')}</textarea><p class="mut sm" style="margin:6px 0 0">Saved when you tap outside the box.</p>`);
   $('#drawer').innerHTML=h+'</div>';$('#ovl').classList.add('on');$('#drawer').scrollTop=0}
 const closePlan=()=>$('#ovl').classList.remove('on');
 
 /* ---------- presentation ---------- */
-function slides(n){
-  const P=plan(n),lab=`Class ${n} · Month ${P.m} · Week ${P.w} · Day ${P.d}`,S2=[];
-  const add=(t,bd,cls='')=>S2.push({t,bd,cls});
-  const tiles=(arr,two)=>`<div class="tiles${two?' two':''}">${arr.map(([a,c])=>`<div><b>${esc(a)}</b><span>${esc(c)}</span></div>`).join('')}</div>`;
-  const ul=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
-  add(P.title,`${esc(P.M.t)} · ${KLABEL[P.k]}`,'cov');
-  add("Today's goal",`<p style="margin:0 0 1.6cqw">${esc(P.obj)}</p><div class="cols">${ul(P.flow.map(([a,m])=>`<b>${esc(a)}</b> · ${m} min`))}</div>`);
-  if(n===1)add('Your 8-month journey',`<div class="tiles four">${MONTHS.map((M,i)=>`<div><b>Month ${i+1}</b><span>${esc(M.t)}</span></div>`).join('')}</div><div class="box" style="font-size:1.9cqw">Every week: Day 1 grammar · Day 2 idioms &amp; conversation · Day 3 speaking day · Day 4 review &amp; assignment. A test at the end of each month.</div>`);
-  if(n===1)add('Placement test',ul(['Part 1 – short written grammar &amp; vocabulary section','Part 2 – a 1-minute spoken self-introduction','Relax: this shows where you are starting from, not a pass or fail']));
-  const gram=()=>add(P.W.g,`<p style="margin:0">${esc(P.rule)}</p>${P.ex.map(e=>`<div class="qt">${esc(e)}</div>`).join('')}`);
-  const vocab=()=>add('New words',tiles(P.v));
-  const idi=()=>add('Idioms',tiles(P.id)+'<div class="box">Your turn: guess each meaning from a mini-story first, then make one sentence about your own life with each idiom.</div>');
-  const phr=()=>add('Phrasal verbs',tiles(P.ph)+'<div class="box">Is it separable? Give a work example for each – then ask your partner a question that uses it.</div>');
-  const acts=()=>P.acts.forEach((a,i)=>{const k=a.indexOf(':');add(i===0?'Activity':'Bonus activity',k>0&&k<60?`<div class="qt">${esc(a.slice(0,k))}</div><p>${esc(a.slice(k+1).trim())}</p>`:`<p>${esc(a)}</p>`)});
-  const mis=()=>add('Watch out!',ul(P.mis.map(mistake)));
-  const grp=()=>add('Speaking practice',`<p style="margin:0">${esc(P.speak)}</p><div class="box">${ul(P.group.map(esc))}</div>`);
-  const hw=t=>add(t||'Homework',`<p>${esc(P.hw)}</p>`);
-  if(P.k==='g'){gram();vocab();acts();grp();mis();add('Your turn',`<div class="qt">Say one new sentence using today's grammar.</div><p>${esc(P.task)}</p>`);hw()}
-  else if(P.k==='c'){add('Quick recap: '+P.W.g,`<p>${esc(P.rule)}</p>`);idi();phr();acts();grp();add('Your turn',`<p>${esc(P.task)}</p><div class="qt">Use one idiom and one phrasal verb about your own life.</div>`);hw()}
-  else if(P.k==='s'){add('Speaking day',`<div class="qt" style="font-size:4cqw">${esc(P.W.sp)}</div><p>Speak for <b>${esc(P.M.len)}</b>.</p><div class="box">Think now: 3 keywords for your opening, your points and your close. Your partner will ask you 2 follow-up questions.</div>`);
-    add('Structure your talk',`<div class="tiles"><div><b>Opening</b><span>Hook the audience – a question, a fact or a short story.</span></div><div><b>2–3 points</b><span>One idea each, with an example. Use this week's grammar.</span></div><div><b>Close</b><span>Sum up in one line and thank your audience.</span></div></div><div class="box">Prepare keywords only – no full sentences. Stand tall, keep eye contact, pause between points.</div>`);
-    add('Useful language',tiles([...P.v.slice(0,3),...P.id.slice(0,2),...P.ph.slice(0,1)]));acts();
-    add('Feedback rubric (out of 20)',`<div class="tiles two"><div><b>Fluency · 5</b><span>Smooth, few long pauses</span></div><div><b>Grammar · 5</b><span>${esc(P.W.g)}</span></div><div><b>Vocabulary · 5</b><span>This week's words, idioms, phrasal verbs</span></div><div><b>Pronunciation &amp; confidence · 5</b><span>Clear sounds, voice, posture, eye contact</span></div></div>`);hw()}
-  else if(P.k==='r'){acts();gram();mis();add('Writing task',`<div class="qt">${esc(P.task)}</div><p>Then swap with a partner, underline errors and read your corrected paragraph aloud.</p>`);hw('Weekly assignment')}
-  else{add('Test today',`<div class="tiles two"><div><b>Written · 40 marks</b><span>${esc(P.grams.join(' · '))}</span></div><div><b>Speaking · 60 marks</b><span>${esc(P.M.len)} on one month topic</span></div></div>`);
-    add('Speaking topics',ul(P.topics.map(esc)));
-    add('Speaking rubric',`<div class="tiles two"><div><b>Fluency</b><span>Smooth delivery</span></div><div><b>Grammar</b><span>This month's structures</span></div><div><b>Vocabulary</b><span>Words, idioms, phrasal verbs</span></div><div><b>Pronunciation &amp; confidence</b><span>Voice, posture, eye contact</span></div></div>`);
-    hw('After the test')}
-  add(n===128?'Congratulations, graduates!':'Thank you!',n===128?'You have completed the 8-month programme with The Verbal Company.':(n<TOTAL?'Next class: '+esc(title(n+1)):''),'cov');
-  return S2.map((s,i)=>`<section class="sl"><div class="card16 ${s.cls}">${s.cls==='cov'?`<div class="bub"><img src="${LOGO}" alt=""></div>`:''}<div class="lb">${lab}</div><h2>${esc(s.t)}</h2><div class="bd">${s.bd}</div><div class="ft"><span>The Verbal Company</span><span>${i+1} / ${S2.length}</span></div></div></section>`).join('')}
-let slideN=0,slideTot=0;
-function present(n){closePlan();const d=$('#deck');d.innerHTML=slides(n);slideTot=d.children.length;slideN=0;$('#show').classList.add('on');d.scrollLeft=0;upd();d.focus()}
-function go(i){slideN=Math.max(0,Math.min(slideTot-1,i));$('#deck').children[slideN].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});upd()}
-function upd(){$('#sn').textContent=`Slide ${slideN+1} of ${slideTot}`}
-function closeShow(){$('#show').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
-$('#deck').addEventListener('scroll',()=>{const d=$('#deck');const i=Math.round(d.scrollLeft/d.clientWidth);if(i!==slideN){slideN=i;upd()}},{passive:true});
-$('#sp').onclick=()=>go(slideN-1);$('#sn2').onclick=()=>go(slideN+1);$('#sx').onclick=closeShow;
-$('#sf').onclick=()=>{const e=$('#show');(document.fullscreenElement?document.exitFullscreen():e.requestFullscreen?e.requestFullscreen():Promise.reject()).catch(()=>toast('Full screen isn\'t available here'))};
-$('#deck').addEventListener('click',e=>{if(e.target.closest('.card16')){const r=e.currentTarget.getBoundingClientRect();go(e.clientX>r.left+r.width/3?slideN+1:slideN-1)}});
-document.addEventListener('keydown',e=>{
-  if($('#show').classList.contains('on')){if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(slideN+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(slideN-1)}else if(e.key==='Escape')closeShow()}
-  else if(e.key==='Escape')closePlan()});
+
 
 /* ---------- actions ---------- */
 let tT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -943,14 +1116,10 @@ document.addEventListener('click',e=>{
     const hol=$('#shol').value.split(/\s+/).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x));b.sched={start,days,hol};touch(b);render();toast('Schedule saved – every class now has a date');return}
   if(t.id==='bnsave'&&b){const v=$('#bn').value.trim();if(v){b.name=v;touch(b);render();toast('Batch renamed')}return}
   if(t.id==='bdel'&&b){arm(t,'bdel','Tap again to delete for good',()=>{S.batches=S.batches.filter(x=>x.id!==b.id);dirty.add(b.id);touch();if(db)flush();view='batches';render();toast('Batch deleted')});return}
-  if(t.id==='bkcopy'){const v=$('#bk').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Backup copied')).catch(()=>{$('#bk').select();toast('Select all and copy the text')});return}
+  if(t.id==='bkcopy'){const v=BK||$('#bk').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Backup copied')).catch(()=>{$('#bk').select();toast('Select all and copy the text')});return}
   if(t.id==='rsgo'){restore($('#rs').value);return}
   if(t.id==='wipe'){arm(t,'wipe','Tap again – this deletes everything',()=>{S.batches.forEach(x=>dirty.add(x.id));S.batches=[];touch();if(db)flush();render();toast('All batches deleted')});return}
 });
-function restore(txt){try{const j=JSON.parse(txt);const list=Array.isArray(j)?j:j.batches;if(!Array.isArray(list))throw 0;let c=0;
-  for(const nb of list){if(!nb||!nb.name||!Array.isArray(nb.students))continue;['done','att','asg','tests','notes'].forEach(k=>nb[k]=nb[k]||{});
-    const old=S.batches.find(x=>x.name===nb.name);if(old){S.batches=S.batches.filter(x=>x!==old);if(old.id!==nb.id)dirty.add(old.id)}nb.id=nb.id||'b-'+uid8();S.batches.push(nb);touch(nb);c++}
-  render();toast(`Restored ${c} batch${c===1?'':'es'}`)}catch(e){toast("That doesn't look like a TVC backup")}}
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset,b=B();
   if(d.mark&&b){const[k,s]=d.mark.split('|');let v=t.value.trim();b.tests[k]=b.tests[k]||{};if(v===''){delete b.tests[k][s]}else{v=Math.max(0,Math.min(100,Math.round(+v)));b.tests[k][s]=v}touch(b);render();return}
   if(d.rename&&b){const s=b.students.find(x=>x.id===d.rename);const v=t.value.trim();if(s&&v){s.name=v;touch(b);render()}return}
@@ -962,9 +1131,804 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const pos=e.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(pos,pos)}});
 document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.mon[data-m]')&&e.target.open)openMonth=+e.target.dataset.m},true);
 
+/* =====================================================================
+   SLIDE & LESSON-PLAN EDITING (v2)
+   Slides are JSON: { v, n, title, bg, logo, foot, footText, slides:[ { id, layout, hidden, dur, notes, bg, logo, nofoot, els:[...] } ] }
+   Elements live on a 1280×720 canvas. Unedited classes are built on the fly by baseDeck(n).
+   Edits are stored per class in IndexedDB: tvc_deck_<n>, tvc_plan_<n>, tvc_cnote_<n>, tvc_img_<id>.
+   ===================================================================== */
+const SW=1280,SH=720;
+const FONTS={aileron:"Aileron, Arial, sans-serif",montserrat:"Montserrat, Aileron, Arial, sans-serif",nunito:"'Nunito Sans', Arial, sans-serif",arial:"Arial, Helvetica, sans-serif",georgia:"Georgia, 'Times New Roman', serif"};
+const FONT_LABEL={aileron:'Aileron (Arial fallback)',montserrat:'Montserrat',nunito:'Nunito Sans',arial:'Arial',georgia:'Georgia'};
+const GREEN='#053924',ORANGE='#FE6302',MINT='#E6F0EA',PEACH='#FFF0E5',INK='#24332C',CREAM='#FBFBF8',DORANGE='#B84400';
+const SWATCH=[['#053924','TVC green'],['#FE6302','TVC orange'],['#FFFFFF','White'],['#000000','Black'],['#6B7A72','Grey'],['#24332C','Dark text'],['#B84400','Dark orange'],['#E6F0EA','Mint'],['#FFF0E5','Peach'],['#C62828','Red'],['#0F7A45','Green tick']];
+const GRADS={grad1:'linear-gradient(135deg,#053924 0%,#0B5A3A 70%,#1D6B47 100%)',grad2:'linear-gradient(135deg,#053924 0%,#0B4A31 55%,#FE6302 150%)',grad3:'linear-gradient(135deg,#FBFBF8 0%,#E6F0EA 100%)',grad4:'linear-gradient(135deg,#FFF0E5 0%,#FBFBF8 60%,#E6F0EA 100%)'};
+const GRAD_LABEL={grad1:'TVC green',grad2:'Green to orange',grad3:'Mint light',grad4:'Peach light'};
+const uidE=()=>Date.now().toString(36).slice(-4)+Math.random().toString(36).slice(2,8);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const ED={decks:{},plans:{},cnotes:{}};   // in-memory copy of everything saved
+const IMG={};                               // image key -> object URL
+const IDBS={db:null,ok:false,mem:new Map(),ready:false};
+let edBannerMsg='';
+
+/* ---------- storage (IndexedDB with safe fallbacks) ---------- */
+function idbOpen(){return new Promise(res=>{try{if(!window.indexedDB)return res(null);const r=indexedDB.open('tvc-tracker',1);
+  r.onupgradeneeded=()=>{try{r.result.createObjectStore('kv')}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}})}
+function idbReq(mode,fn){return new Promise((res,rej)=>{try{const tx=IDBS.db.transaction('kv',mode),r=fn(tx.objectStore('kv'));
+  tx.oncomplete=()=>res(r?r.result:undefined);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error('abort'))}catch(e){rej(e)}})}
+function memSave(){try{const o={};for(const[k,v]of IDBS.mem)if(!k.startsWith('tvc_img_'))o[k]=v;localStorage.setItem('tvc-edits-fallback',JSON.stringify(o))}catch(e){}}
+async function kvGet(k){if(IDBS.ok){try{return await idbReq('readonly',s=>s.get(k))}catch(e){}}return IDBS.mem.get(k)}
+async function kvSet(k,v){if(IDBS.ok){try{await idbReq('readwrite',s=>s.put(v,k));return true}catch(e){storageWarn(e)}}
+  IDBS.mem.set(k,v);memSave();return false}
+async function kvDel(k){IDBS.mem.delete(k);if(IDBS.ok){try{await idbReq('readwrite',s=>s.delete(k))}catch(e){}}else memSave()}
+async function kvKeys(){if(IDBS.ok){try{return await idbReq('readonly',s=>s.getAllKeys())}catch(e){}}return[...IDBS.mem.keys()]}
+function storageWarn(e){const full=e&&(e.name==='QuotaExceededError'||/quota/i.test(e.message||''));
+  edBanner(full?'Storage is full. Your latest change is kept only until you close this page – export a backup and remove some images.':'Couldn\'t save to this browser\'s storage. Copy a backup before you close the page.')}
+function edBanner(msg){edBannerMsg=msg;const b=$('#edbanner');if(!b)return;b.querySelector('span').textContent=msg;b.classList.toggle('on',!!msg)}
+async function checkQuota(){try{if(!navigator.storage||!navigator.storage.estimate)return;const{usage,quota}=await navigator.storage.estimate();
+  if(quota&&usage/quota>0.8)edBanner(`Browser storage is ${Math.round(usage*100/quota)}% full. Export your edits and delete images you don't need.`)}catch(e){}}
+const kindKey=k=>k+'s';
+async function saveKey(kind,n){const k='tvc_'+kind+'_'+n,v=ED[kindKey(kind)][n];return v?kvSet(k,v):(await kvDel(k),true)}
+async function edLoad(){
+  IDBS.db=await idbOpen();IDBS.ok=!!IDBS.db;
+  if(!IDBS.ok){try{const j=JSON.parse(localStorage.getItem('tvc-edits-fallback')||'{}');for(const k in j)IDBS.mem.set(k,j[k])}catch(e){}
+    edBanner('This browser is blocking storage for slide edits (private window?). You can still edit, but copy a backup before you close the page.')}
+  try{for(const k of await kvKeys()){const m=/^tvc_(deck|plan|cnote)_(\d+)$/.exec(k);if(!m)continue;const v=await kvGet(k);if(v)ED[kindKey(m[1])][m[2]]=v}}catch(e){}
+  IDBS.ready=true;
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+  checkQuota();render()}
+const isEdited=n=>!!(ED.decks[n]||ED.plans[n]);
+
+/* ---------- images ---------- */
+async function imgURL(key){if(!key)return'';if(IMG[key])return IMG[key];try{const b=await kvGet(key);if(!b)return'';
+  const u=typeof b==='string'?b:URL.createObjectURL(b);IMG[key]=u;return u}catch(e){return''}}
+function hydrate(root){root.querySelectorAll('[data-img]').forEach(async e=>{const k=e.dataset.img;if(!k||e.dataset.loaded)return;const u=await imgURL(k);if(!u)return;e.dataset.loaded=1;
+  if(e.tagName==='IMG')e.src=u;else e.style.backgroundImage=`url("${u}")`})}
+async function compressImage(file){
+  const im=await new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{res(i);setTimeout(()=>URL.revokeObjectURL(u),1000)};i.onerror=()=>rej(new Error('bad image'));i.src=u});
+  const w0=im.naturalWidth||1280,h0=im.naturalHeight||720,sc=Math.min(1,1280/w0,1280/h0);
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w0*sc));c.height=Math.max(1,Math.round(h0*sc));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  let blob=await new Promise(r=>c.toBlob(r,'image/webp',0.82));
+  if(!blob||blob.type!=='image/webp')blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
+  return{blob,w:c.width,h:c.height}}
+async function storeImage(file){const{blob,w,h}=await compressImage(file);const key='tvc_img_'+uidE();
+  await kvSet(key,blob);IMG[key]=URL.createObjectURL(blob);checkQuota();return{key,w,h}}
+const blobToDataURL=b=>new Promise((res,rej)=>{if(typeof b==='string')return res(b);const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+function dataURLToBlob(u){const m=/^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=\s]+)$/.exec(u||'');if(!m)return null;
+  const bin=atob(m[2].replace(/\s/g,''));const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m[1]})}
+function deckImageKeys(d,set=new Set()){if(!d||!d.slides)return set;const bgk=b=>{if(b&&b.type==='img'&&b.img)set.add(b.img)};bgk(d.bg);
+  d.slides.forEach(s=>{bgk(s.bg);(s.els||[]).forEach(e=>{if(e.t==='img'&&e.src)set.add(e.src)})});return set}
+async function collectImages(decks){const keys=new Set();Object.values(decks).forEach(d=>deckImageKeys(d,keys));const out={};
+  for(const k of keys){try{const b=await kvGet(k);if(b)out[k]=await blobToDataURL(b)}catch(e){}}return out}
+async function saveImportedImages(imgs){if(!imgs||typeof imgs!=='object')return;for(const k in imgs){if(!/^tvc_img_[a-z0-9]{4,20}$/.test(k))continue;
+  const b=dataURLToBlob(imgs[k]);if(!b)continue;await kvSet(k,b);if(IMG[k]){try{URL.revokeObjectURL(IMG[k])}catch(e){}}IMG[k]=URL.createObjectURL(b)}}
+
+/* ---------- sanitising (imports, pasted text, restored backups) ---------- */
+const OKTAG=new Set(['B','STRONG','I','EM','U','BR','DIV','P','UL','OL','LI','SPAN','SUB','SUP']);
+const OKCSS=['color','background-color','font-weight','font-style','text-decoration','text-decoration-line','font-size','letter-spacing','margin-top','text-align'];
+function clean(html){const t=document.createElement('template');t.innerHTML=String(html==null?'':html);cleanNode(t.content);return t.innerHTML}
+function cleanNode(node){for(const c of[...node.childNodes]){
+  if(c.nodeType===3)continue;if(c.nodeType!==1){c.remove();continue}
+  if(c.tagName==='FONT'){const s=document.createElement('span');if(c.getAttribute('color'))s.style.color=c.getAttribute('color');while(c.firstChild)s.appendChild(c.firstChild);c.replaceWith(s);cleanNode(s.parentNode||node);continue}
+  if(!OKTAG.has(c.tagName)){if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|TEMPLATE|SVG|MATH|LINK|META|IMG|VIDEO|AUDIO|INPUT|TEXTAREA|SELECT|BUTTON|FORM)$/.test(c.tagName)){c.remove();continue}
+    const f=document.createDocumentFragment();while(c.firstChild)f.appendChild(c.firstChild);const p=c.parentNode;c.replaceWith(f);cleanNode(p);continue}
+  const keep=[];for(const p of OKCSS){const v=c.style.getPropertyValue(p);if(v&&!/url\(|expression|javascript/i.test(v))keep.push(p+':'+v)}
+  for(const a of[...c.attributes])c.removeAttribute(a.name);if(keep.length)c.setAttribute('style',keep.join(';'));cleanNode(c)}}
+const okColor=(v,d)=>typeof v==='string'&&v.length<60&&!/url|expression|;|\{/i.test(v)&&(window.CSS&&CSS.supports?CSS.supports('color',v):true)?v:d;
+const num=(v,d,lo=-5000,hi=5000)=>{v=Number(v);return isFinite(v)?Math.max(lo,Math.min(hi,v)):d};
+const txt=(v,max=2000)=>String(v==null?'':v).slice(0,max);
+function normBg(b){if(!b||typeof b!=='object')return null;if(b.type==='grad')return{type:'grad',grad:GRADS[b.grad]?b.grad:'grad1'};
+  if(b.type==='img')return{type:'img',img:/^tvc_img_[a-z0-9]{4,20}$/.test(b.img||'')?b.img:'',dim:num(b.dim,0,0,90),color:okColor(b.color,'#000000')};
+  return{type:'solid',color:okColor(b.color,CREAM)}}
+function normLogo(l){if(!l||typeof l!=='object')return null;return{show:l.show!==false,corner:['tl','tr','bl','br'].includes(l.corner)?l.corner:'tr',size:l.size==='lg'?'lg':'sm'}}
+function normEl(e){if(!e||typeof e!=='object')return null;const b={id:/^[\w-]{1,40}$/.test(e.id||'')?e.id:uidE(),x:num(e.x,64),y:num(e.y,64),w:num(e.w,300,8,4000),h:num(e.h,100,8,4000),rot:num(e.rot,0,-360,360),reveal:!!e.reveal};
+  if(e.t==='text')return{...b,t:'text',html:clean(e.html),fs:num(e.fs,28,8,300),ff:FONTS[e.ff]?e.ff:'aileron',fw:e.fw==700?700:400,color:okColor(e.color,INK),align:['left','center','right','justify'].includes(e.align)?e.align:'left',
+    va:['top','middle','bottom'].includes(e.va)?e.va:'top',fill:e.fill?okColor(e.fill,''):'',bc:e.bc?okColor(e.bc,''):'',bw:num(e.bw,0,0,40),rad:num(e.rad,0,0,400),pad:num(e.pad,0,0,200),lh:num(e.lh,1.3,0.8,3),fit:e.fit!==false,rli:!!e.rli};
+  if(e.t==='img')return{...b,t:'img',src:/^tvc_img_[a-z0-9]{4,20}$/.test(e.src||'')?e.src:'',alt:txt(e.alt,300),fit:e.fit==='contain'?'contain':'cover',zoom:num(e.zoom,1,1,4),px:num(e.px,50,0,100),py:num(e.py,50,0,100),rad:num(e.rad,0,0,400)};
+  if(e.t==='shape')return{...b,t:'shape',kind:['rect','circle','line','arrow'].includes(e.kind)?e.kind:'rect',fill:e.fill?okColor(e.fill,''):'',stroke:e.stroke?okColor(e.stroke,''):'',sw:num(e.sw,4,0,40),rad:num(e.rad,0,0,400)};
+  if(e.t==='table'){const rows=(Array.isArray(e.rows)?e.rows:[['']]).slice(0,30).map(r=>(Array.isArray(r)?r:['']).slice(0,12).map(clean));const w=Math.max(1,...rows.map(r=>r.length));rows.forEach(r=>{while(r.length<w)r.push('')});
+    return{...b,t:'table',rows,head:e.head!==false,hc:okColor(e.hc,GREEN),fs:num(e.fs,24,8,120),ff:FONTS[e.ff]?e.ff:'aileron'}}
+  if(e.t==='quiz')return{...b,t:'quiz',q:txt(e.q,400),opts:(Array.isArray(e.opts)?e.opts:['','']).slice(0,6).map(o=>txt(o,200)),correct:num(e.correct,0,0,5),ans:e.ans!==false,fs:num(e.fs,28,8,120),ff:FONTS[e.ff]?e.ff:'aileron'};
+  return null}
+function normDeck(d,n){if(!d||typeof d!=='object'||!Array.isArray(d.slides))throw new Error('not a deck');
+  return{v:1,n,title:txt(d.title,200),bg:normBg(d.bg)||{type:'solid',color:CREAM},logo:normLogo(d.logo)||{show:true,corner:'tr',size:'sm'},foot:d.foot!==false,footText:txt(d.footText||'The Verbal Company',80),
+    slides:d.slides.slice(0,80).map(s=>({id:/^[\w-]{1,40}$/.test(s.id||'')?s.id:uidE(),layout:txt(s.layout,30),hidden:!!s.hidden,dur:num(s.dur,5,0,240),notes:txt(s.notes,8000),
+      bg:normBg(s.bg),logo:normLogo(s.logo),nofoot:!!s.nofoot,els:(Array.isArray(s.els)?s.els:[]).slice(0,120).map(normEl).filter(Boolean)}))}}
+
+/* ---------- element + layout builders ---------- */
+const TX=(x,y,w,h,html,o={})=>({id:uidE(),t:'text',x,y,w,h,rot:0,reveal:false,html,fs:o.fs||28,ff:o.ff||'aileron',fw:o.fw||400,color:o.color||INK,align:o.align||'left',va:o.va||'top',
+  fill:o.fill||'',bc:o.bc||'',bw:o.bw||0,rad:o.rad||0,pad:o.pad||0,lh:o.lh||1.3,fit:o.fit!==false,rli:!!o.rli});
+const IM=(x,y,w,h,o={})=>({id:uidE(),t:'img',x,y,w,h,rot:0,reveal:false,src:o.src||'',alt:o.alt||'',fit:o.fit||'cover',zoom:1,px:50,py:50,rad:o.rad||0});
+const SH_=(kind,x,y,w,h,o={})=>({id:uidE(),t:'shape',kind,x,y,w,h,rot:0,reveal:false,fill:o.fill??(kind==='line'||kind==='arrow'?'':ORANGE),stroke:o.stroke??(kind==='line'||kind==='arrow'?GREEN:''),sw:o.sw||6,rad:o.rad||0});
+const TB=(x,y,w,h,rows,o={})=>({id:uidE(),t:'table',x,y,w,h,rot:0,reveal:false,rows,head:true,hc:o.hc||GREEN,fs:o.fs||24,ff:'aileron'});
+const QZ=(x,y,w,h,q,opts,correct,o={})=>({id:uidE(),t:'quiz',x,y,w,h,rot:0,reveal:false,q,opts,correct,ans:true,fs:o.fs||28,ff:'aileron'});
+const ul=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+const ol=a=>'<ol>'+a.map(x=>`<li>${x}</li>`).join('')+'</ol>';
+const capHead=t=>`<div style="font-size:0.72em;font-weight:700;letter-spacing:0.08em;color:${DORANGE}">${esc(t)}</div>`;
+function misHTML(s){const k=s.indexOf('→');if(k<0)return esc(s);const a=s.slice(0,k).trim(),b=s.slice(k+1).trim();const m=a.match(/^(.*?)('.*')$/);
+  return(m&&m[1]?esc(m[1]):'')+`<span style="color:#C62828;font-weight:700">✗ ${esc(m?m[2]:a)}</span> → <span style="color:#0F7A45;font-weight:700">✓ ${esc(b)}</span>`}
+function hdr(c,dark){const o=[];if(c.label)o.push(TX(64,40,1000,32,esc(c.label),{fs:20,fw:700,color:dark?'#FFB27A':DORANGE}));
+  if(c.title!=null)o.push(TX(64,76,1060,96,esc(c.title),{fs:46,fw:700,color:dark?'#FFFFFF':GREEN,lh:1.1,va:'middle'}));return o}
+function tilesEls(list,cols,x,y,w,h,o={}){const out=[],gap=20,N=list.length||1,rows=Math.ceil(N/cols),tw=(w-(cols-1)*gap)/cols,th=(h-(rows-1)*gap)/rows;
+  list.forEach((html,i)=>out.push(TX(Math.round(x+(i%cols)*(tw+gap)),Math.round(y+Math.floor(i/cols)*(th+gap)),Math.round(tw),Math.round(th),html,{fs:o.fs||26,fill:o.fill||'#E9F3ED',rad:18,pad:20,lh:1.3})));return out}
+const tileHTML=(a,b)=>`<b style="font-size:1.2em;color:${GREEN}">${esc(a)}</b><br>${esc(b)}`;
+const LAYOUTS={
+  cover:{label:'Title / cover',ico:'🎬',sample:{label:'Class 1 · Month 1',title:'Your class title',sub:'A one-line subtitle'},
+    make:c=>({bg:{type:'solid',color:GREEN},logo:{show:true,corner:'tr',size:'lg'},nofoot:true,els:[
+      TX(64,196,900,40,esc(c.label||''),{fs:24,fw:700,color:'#FFB27A'}),
+      TX(64,244,900,240,esc(c.title||''),{fs:64,fw:700,color:'#FFFFFF',lh:1.08}),
+      TX(64,500,900,100,esc(c.sub||''),{fs:28,color:'#CFE3D6'})]})},
+  bullets:{label:'Title + bullets',ico:'📋',sample:{title:'Slide title',items:['First point','Second point','Third point'].map(esc)},
+    make:c=>{const els=hdr(c);let y=186;if(c.intro){els.push(TX(64,y,1152,150,esc(c.intro),{fs:26}));y+=166}const h=640-y,it=c.items||[];
+      if(c.cols===2&&it.length>1){const k=Math.ceil(it.length/2);els.push(TX(64,y,560,h,ul(it.slice(0,k)),{fs:28}),TX(656,y,560,h,ul(it.slice(k)),{fs:28}))}
+      else els.push(TX(64,y,1152,h,ul(it),{fs:28}));return{els}}},
+  twocol:{label:'Two columns',ico:'🀱',sample:{title:'Compare two ideas',left:'Left heading',right:'Right heading'},
+    make:c=>({els:[...hdr(c),TX(64,186,560,454,c.lhtml||`<b style="color:${GREEN}">${esc(c.left||'Left')}</b>${ul(['Point one','Point two'])}`,{fs:28,fill:'#E9F3ED',rad:20,pad:28}),
+      TX(656,186,560,454,c.rhtml||`<b style="color:${GREEN}">${esc(c.right||'Right')}</b>${ul(['Point one','Point two'])}`,{fs:28,fill:PEACH,rad:20,pad:28})]})},
+  table:{label:'Table',ico:'▦',sample:{title:'Table title'},
+    make:c=>({els:[...hdr(c),TB(64,186,1152,300,c.rows||[['Subject','Verb','Example'],['I','am','I am a manager.'],['He / She','is','She is from Pune.'],['We / They','are','We are colleagues.']])]})},
+  imgleft:{label:'Image + text (left)',ico:'🖼️',sample:{title:'Image and text'},
+    make:c=>({els:[...hdr(c),IM(64,186,540,454,{rad:20}),TX(636,186,580,454,c.html||ul(['Describe the picture','Ask a question about it']),{fs:28,va:'middle'})]})},
+  imgright:{label:'Image + text (right)',ico:'🖼️',sample:{title:'Text and image'},
+    make:c=>({els:[...hdr(c),TX(64,186,580,454,c.html||ul(['Describe the picture','Ask a question about it']),{fs:28,va:'middle'}),IM(676,186,540,454,{rad:20})]})},
+  fullimg:{label:'Full image',ico:'🌄',sample:{cap:'Caption for the picture'},
+    make:c=>({nofoot:true,els:[IM(0,0,1280,720),TX(64,596,1152,76,esc(c.cap||'Caption'),{fs:28,color:'#FFFFFF',fill:'rgba(5,57,36,0.85)',rad:14,pad:16,va:'middle'})]})},
+  quote:{label:'Big quote / example sentence',ico:'💬',sample:{label:'Do you say this?',q:'Myself Rahul.',sub:'Say this instead: I’m Rahul.'},
+    make:c=>{const els=c.title?hdr(c):(c.label?[TX(64,64,1000,32,esc(c.label),{fs:20,fw:700,color:DORANGE})]:[]);const y=c.title?186:120;
+      els.push(TX(64,y,1152,c.title?250:320,`“${esc(c.q||'')}”`,{fs:56,fw:700,color:GREEN,lh:1.15,va:'middle'}),TX(64,y+(c.title?266:336),1152,640-y-(c.title?266:336),esc(c.sub||''),{fs:30,color:'#4F6159'}));return{els}}},
+  vocab:{label:'Vocabulary card',ico:'🔤',sample:{title:'New word',words:[['designation','your job title','dez-ig-NAY-shun','My designation is Senior Analyst.']]},
+    make:c=>{const ws=c.words&&c.words.length?c.words:[['word','meaning','PRO-nun-see-AY-shun','Example sentence.']];const els=hdr(c);
+      if(ws.length===1){const[w,m,p,x]=ws[0];els.push(TX(64,186,1152,454,`<div style="font-size:2.2em;font-weight:700;color:${GREEN}">${esc(w)}</div>${p?`<div style="color:${DORANGE};font-weight:700;letter-spacing:0.06em">${esc(p)}</div>`:''}<div style="margin-top:0.6em">${esc(m)}</div>${x?`<div style="margin-top:0.6em;font-style:italic;color:#4F6159">“${esc(x)}”</div>`:''}`,{fs:32,fill:MINT,rad:24,pad:40,va:'middle'}))}
+      else els.push(...tilesEls(ws.map(([w,m,p,x])=>`<b style="font-size:1.2em;color:${GREEN}">${esc(w)}</b>${p?` <span style="color:${DORANGE};font-weight:700;font-size:0.8em">${esc(p)}</span>`:''}<br>${esc(m)}${x?`<br><i style="color:#4F6159">${esc(x)}</i>`:''}`),3,64,186,1152,454));
+      return{els}}},
+  grammar:{label:'Grammar rule box',ico:'📐',sample:{title:'Verb to be',rule:'Use am with I, is with he/she/it, are with you/we/they.',formula:'Subject + am/is/are + rest',ex:['I am a manager.','She is from Pune.'],mis:["'He very busy' → 'He is very busy'"]},
+    make:c=>{const els=hdr(c);els.push(TX(64,186,1152,112,esc(c.rule||''),{fs:26,fill:MINT,rad:18,pad:22,va:'middle'}));let y=314;
+      if(c.formula){els.push(TX(64,y,1152,64,`<b>Formula:</b> ${esc(c.formula)}`,{fs:28,fill:PEACH,rad:16,pad:14,va:'middle',color:GREEN}));y+=80}
+      const h=640-y,ex=c.ex||[],mis=c.mis||[];
+      if(mis.length){els.push(TX(64,y,560,h,capHead('EXAMPLES')+ul(ex.map(esc)),{fs:26}),TX(656,y,560,h,capHead('COMMON MISTAKES')+ul(mis.map(misHTML)),{fs:26}))}
+      else if(ex.length)els.push(TX(64,y,1152,h,capHead('EXAMPLES')+ul(ex.map(esc)),{fs:28}));return{els}}},
+  activity:{label:'Activity card',ico:'🎯',sample:{title:'Activity',name:'Name-chain icebreaker',steps:['Say your name and job.','The next person repeats you, then adds their own.'],time:'10 min',materials:'None'},
+    make:c=>{const els=hdr(c);els.push(TX(64,186,1152,72,esc(c.name||''),{fs:34,fw:700,color:GREEN,fill:PEACH,rad:16,pad:14,va:'middle'}));
+      const info=c.time||c.materials,st=c.steps||[];const body=st.length>1?ol(st.map(esc)):esc(st[0]||'');
+      els.push(TX(64,278,info?760:1152,362,body,{fs:28}));
+      if(info)els.push(TX(856,278,360,362,`<b style="color:${GREEN}">⏱ Time</b><br>${esc(c.time||'–')}<br><br><b style="color:${GREEN}">🧰 Materials</b><br>${esc(c.materials||'–')}`,{fs:26,fill:MINT,rad:20,pad:24}));return{els}}},
+  quiz:{label:'Quiz',ico:'❓',sample:{title:'Quick quiz',q:'My colleagues ___ very helpful.',opts:['is','am','are','be'],correct:2},
+    make:c=>({els:[...hdr(c),QZ(64,186,1152,454,c.q||'Question?',c.opts||['Option A','Option B','Option C'],c.correct||0)]})},
+  speaking:{label:'Speaking prompt card',ico:'🎤',sample:{title:'Speaking day',prompt:'Introduce yourself: name, role, city and one hobby',len:'1 minute'},
+    make:c=>({els:[...hdr(c),TX(64,186,1152,180,esc(c.prompt||''),{fs:44,fw:700,color:GREEN,va:'middle',fill:MINT,rad:24,pad:32}),
+      TX(64,384,1152,52,`Speak for <b>${esc(c.len||'1 minute')}</b>.`,{fs:28}),
+      TX(64,452,1152,188,c.tips||esc('Think now: 3 keywords for your opening, your points and your close. Your partner will ask you 2 follow-up questions.'),{fs:26,fill:PEACH,rad:18,pad:24})]})},
+  homework:{label:'Homework / assignment',ico:'📝',sample:{title:'Homework',items:['Write 8 sentences.','Record a 30-second voice note.'].map(esc)},
+    make:c=>({els:[...hdr(c),TX(64,196,140,140,'📝',{fs:96,align:'center',fit:false}),TX(232,186,984,454,c.text?esc(c.text):ul(c.items||[]),{fs:30,fill:MINT,rad:24,pad:32,va:'middle'})]})},
+  thanks:{label:'Thank you / next class',ico:'🙏',sample:{title:'Thank you!',next:'Next class: idioms & conversation'},
+    make:c=>({bg:{type:'solid',color:GREEN},logo:{show:true,corner:'tr',size:'lg'},nofoot:true,els:[
+      TX(64,220,1000,130,esc(c.title||'Thank you!'),{fs:84,fw:700,color:'#FFFFFF',va:'middle'}),TX(64,370,1000,160,esc(c.next||''),{fs:30,color:'#CFE3D6'})]})},
+  tiles:{label:'Cards grid',ico:'🔳',sample:{title:'Key ideas',tiles:[['Idea one','Short description'],['Idea two','Short description'],['Idea three','Short description']],cols:3},
+    make:c=>{const els=hdr(c),note=c.note?100:0,area=454-(note?note+20:0);els.push(...tilesEls((c.tiles||[]).map(([a,b])=>tileHTML(a,b)),c.cols||3,64,186,1152,area));
+      if(note)els.push(TX(64,640-note,1152,note,esc(c.note),{fs:24,fill:PEACH,rad:16,pad:18,va:'middle'}));return{els}}},
+  blank:{label:'Blank slide',ico:'⬜',sample:{},make:()=>({els:[]})}
+};
+function mkSlide(layout,c,dur,notes){const L=LAYOUTS[layout]||LAYOUTS.blank,r=L.make(c||{});
+  return{id:uidE(),layout,hidden:false,dur:dur==null?5:dur,notes:notes||'',bg:r.bg||null,logo:r.logo||null,nofoot:!!r.nofoot,els:r.els}}
+function newDeckShell(n,slides){return{v:1,n,title:title(n),bg:{type:'solid',color:CREAM},logo:{show:true,corner:'tr',size:'sm'},foot:true,footText:'The Verbal Company',slides}}
+
+/* ---------- the original deck for a class, built from its (possibly edited) lesson plan ---------- */
+function baseDeck(n){
+  const P=plan(n),lab=`Class ${n} · Month ${P.m} · Week ${P.w} · Day ${P.d}`,out=[];
+  const fl=k=>P.flow.find(x=>x[0].toLowerCase().includes(k));const fm=(k,d)=>{const f=fl(k);return f?f[1]:d};const ft=k=>{const f=fl(k);return f?f[2]:''};
+  const add=(layout,c,dur,notes)=>out.push(mkSlide(layout,{label:lab,...c},dur,notes));
+  const splitAct=a=>{const k=a.indexOf(':');const name=k>0&&k<60?a.slice(0,k):'';const rest=(name?a.slice(k+1):a).trim();
+    const steps=rest.split(/(?<=[.!?])\s+(?=[A-Z])|\s+–\s+|;\s+/).map(s=>s.trim()).filter(Boolean).map(s=>s[0].toUpperCase()+s.slice(1));return{name:name||'Activity',steps:steps.length?steps:[rest]}};
+  const actSlides=(list,titles)=>list.forEach((a,i)=>{if(!a)return;const{name,steps}=splitAct(a);add('activity',{title:titles[i]||'Activity',name,steps},i===0?fm('activ',15):10,a)});
+  const roleplay=()=>{if(P.roleplay&&P.roleplay.trim())add('bullets',{title:'Role-play',items:P.roleplay.split('\n').map(x=>x.trim()).filter(Boolean).map(esc)},10,'Students read the role-play in pairs, then swap roles and change one detail.')};
+  add('cover',{title:P.title,sub:P.M.t+' · '+KLABEL[P.k]},2,P.obj);
+  add('bullets',{title:"Today's goal",intro:P.obj,items:P.flow.map(([a,m])=>`<b>${esc(a)}</b> · ${m} min`),cols:P.flow.length>4?2:1},3,P.flow.map(([a,m,t])=>`${a} (${m} min): ${t}`).join('\n'));
+  if(n===1){add('tiles',{title:'Your 8-month journey',tiles:MONTHS.map((M,i)=>['Month '+(i+1),M.t]),cols:4,note:'Every week: Day 1 grammar · Day 2 idioms & conversation · Day 3 speaking day · Day 4 review & assignment. A test at the end of each month.'},3,'Show the full journey and ask which month they are most excited about.');
+    add('bullets',{title:'Placement test',items:['Part 1 – short written grammar &amp; vocabulary section','Part 2 – a 1-minute spoken self-introduction','Relax: this shows where you are starting from, not a pass or fail']},fm('placement',25),ft('placement'))}
+  const gram=(withMis)=>add('grammar',{title:P.g,rule:P.rule,formula:P.formula,ex:P.ex,mis:withMis?P.mis:[]},fm('grammar',15),ft('grammar')||P.rule);
+  const vocab=()=>add('vocab',{title:'New words',words:P.v},fm('vocab',15),ft('vocab')||'Teach each word with pronunciation, word stress and one personal example.');
+  const grp=()=>add('bullets',{title:'Speaking practice',intro:P.speak,items:P.group.map(esc)},10,P.speak);
+  const mis=()=>add('bullets',{title:'Watch out!',items:P.mis.map(misHTML)},5,'Read each wrong sentence and let students correct it before you explain.');
+  const hw=t=>add('homework',{title:t||'Homework',text:P.hw},3,P.assess);
+  if(P.k==='g'){gram(false);vocab();roleplay();actSlides(P.acts,['Activity','Bonus activity']);grp();mis();
+    add('quote',{title:'Your turn',q:"Say one new sentence using today's grammar.",sub:P.task},5,P.task);hw()}
+  else if(P.k==='c'){add('bullets',{title:'Quick recap: '+P.g,intro:P.rule,items:P.ex.map(esc)},fm('revision',10),ft('revision'));
+    add('tiles',{title:'Idioms',tiles:P.id,cols:3,note:'Your turn: guess each meaning from a mini-story first, then make one sentence about your own life with each idiom.'},fm('idiom',15),ft('idiom'));
+    add('tiles',{title:'Phrasal verbs',tiles:P.ph,cols:3,note:'Is it separable? Give a work example for each – then ask your partner a question that uses it.'},fm('phrasal',15),ft('phrasal'));
+    roleplay();actSlides(P.acts,['Activity','Bonus activity']);grp();add('quote',{title:'Your turn',q:'Use one idiom and one phrasal verb about your own life.',sub:P.task},5,P.task);hw()}
+  else if(P.k==='s'){add('speaking',{title:'Speaking day',prompt:P.sp,len:P.M.len},5,ft('model')||P.speak);
+    add('tiles',{title:'Structure your talk',tiles:[['Opening','Hook the audience – a question, a fact or a short story.'],['2–3 points','One idea each, with an example. Use this week\'s grammar.'],['Close','Sum up in one line and thank your audience.']],cols:3,note:'Prepare keywords only – no full sentences. Stand tall, keep eye contact, pause between points.'},fm('prep',10),ft('prep'));
+    add('tiles',{title:'Useful language',tiles:[...P.v.slice(0,3),...P.id.slice(0,2),...P.ph.slice(0,1)].map(x=>[x[0],x[1]]),cols:3},5,'Drill these before the talks.');
+    roleplay();actSlides(P.acts,['Activity','Bonus activity']);
+    add('tiles',{title:'Feedback rubric (out of 20)',tiles:P.rubric,cols:2},fm('feedback',10),P.assess);hw()}
+  else if(P.k==='r'){actSlides([P.acts[0],P.review],['Activity','Review game']);gram(false);mis();
+    add('quote',{title:'Writing task',q:P.task,sub:'Then swap with a partner, underline errors and read your corrected paragraph aloud.'},fm('writing',15),ft('writing'));hw('Weekly assignment')}
+  else{add('tiles',{title:'Test today',tiles:[['Written · 40 marks',(P.grams||[]).join(' · ')],['Speaking · 60 marks',P.M.len+' on one month topic']],cols:2},5,[P.assess,P.testnotes].filter(Boolean).join('\n\n'));
+    add('bullets',{title:'Speaking topics',items:(P.topics||[]).map(esc)},30,'Each student speaks on one topic.');
+    add('tiles',{title:'Speaking rubric',tiles:P.rubric,cols:2},5,P.assess);hw('After the test')}
+  add('thanks',{title:n===128?'Congratulations, graduates!':'Thank you!',next:n===128?'You have completed the 8-month programme with The Verbal Company.':(n<TOTAL?'Next class: '+title(n+1):'')},1,n<TOTAL?'Preview the next class: '+title(n+1):'');
+  out.forEach((s,i)=>s.id='b'+i);
+  const want=P.flow.reduce((a,f)=>a+(+f[1]||0),0),have=out.reduce((a,s)=>a+s.dur,0);
+  if(want>0&&have>0){out.forEach(s=>s.dur=Math.max(1,Math.round(s.dur*want/have)))}
+  return newDeckShell(n,out)}
+const getDeck=n=>ED.decks[n]?ED.decks[n]:baseDeck(n);
+
+/* ---------- rendering one slide (used by editor, thumbnails, Present and PDF) ---------- */
+function hashS(s){let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)}
+function lum(c){const m=/^#([0-9a-f]{6})$/i.exec(c||'');if(!m)return 1;const v=parseInt(m[1],16),f=x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};
+  return .2126*f(v>>16)+.7152*f((v>>8)&255)+.0722*f(v&255)}
+const bgDark=b=>!b?false:b.type==='grad'?(b.grad==='grad1'||b.grad==='grad2'):b.type==='img'?(b.dim||0)>=35:lum(b.color)<0.35;
+const VA={top:'flex-start',middle:'center',bottom:'flex-end'};
+function elHTML(e,mode){
+  const base=`left:${e.x}px;top:${e.y}px;width:${e.w}px;height:${e.h}px;${e.rot?`transform:rotate(${e.rot}deg);`:''}`;
+  const cls=`el e-${e.t}${e.reveal?' rv':''}`,id=`data-eid="${e.id}"`;
+  if(e.t==='text'){const sig=hashS(`${e.w}|${e.h}|${e.fs}|${e.pad}|${e.ff}|${e.fw}|${e.lh}|${e.bw}|${e.html}`);
+    return`<div class="${cls}" ${id} ${e.fit?`data-fit="${sig}"`:''} ${e.rli?'data-rli="1"':''} data-fs="${e.fs}" style="${base}font-size:${e.fs}px;font-family:${FONTS[e.ff]||FONTS.aileron};color:${e.color};text-align:${e.align||'left'};font-weight:${e.fw||400};line-height:${e.lh||1.3};${e.fill?`background:${e.fill};`:''}${e.bc&&e.bw?`border:${e.bw}px solid ${e.bc};`:''}border-radius:${e.rad||0}px;padding:${e.pad||0}px;justify-content:${VA[e.va]||'flex-start'}"><div class="tx">${e.html||''}</div></div>`}
+  if(e.t==='img'){const im=e.src?`<img data-img="${e.src}" ${IMG[e.src]?`src="${IMG[e.src]}" data-loaded="1"`:''} alt="${esc(e.alt||'')}" draggable="false" style="object-fit:${e.fit||'cover'};object-position:${e.px}% ${e.py}%;transform:scale(${e.zoom||1});transform-origin:${e.px}% ${e.py}%">`
+      :(mode==='edit'||mode==='thumb'?'<div class="ph"><b>🖼️</b><span>Double-click to add an image<br>or drop / paste one</span></div>':'');
+    return`<div class="${cls}" ${id} style="${base}border-radius:${e.rad||0}px">${im}</div>`}
+  if(e.t==='shape'){const sw=e.sw||0;
+    if(e.kind==='line'||e.kind==='arrow'){const y=e.h/2,hd=e.kind==='arrow'?Math.max(14,sw*3.2):0;
+      return`<div class="${cls}" ${id} style="${base}"><svg width="${e.w}" height="${e.h}" viewBox="0 0 ${e.w} ${e.h}" aria-hidden="true"><line x1="${sw/2}" y1="${y}" x2="${e.w-hd*0.9-sw/2}" y2="${y}" stroke="${e.stroke||GREEN}" stroke-width="${sw}" stroke-linecap="round"/>${hd?`<polygon points="${e.w},${y} ${e.w-hd},${y-hd*0.6} ${e.w-hd},${y+hd*0.6}" fill="${e.stroke||GREEN}"/>`:''}</svg></div>`}
+    return`<div class="${cls}" ${id} style="${base}background:${e.fill||'transparent'};${e.stroke&&sw?`border:${sw}px solid ${e.stroke};`:''}border-radius:${e.kind==='circle'?'50%':(e.rad||0)+'px'}"></div>`}
+  if(e.t==='table'){const ff=FONTS[e.ff]||FONTS.aileron;
+    return`<div class="${cls}" ${id} style="${base}"><table class="stb" style="font-size:${e.fs}px;font-family:${ff}">${e.rows.map((r,ri)=>`<tr>${r.map((c,ci)=>{const h=e.head&&ri===0;return`<${h?'th':'td'} data-rc="${ri}-${ci}" style="${h?`background:${e.hc};color:#fff`:''}">${c}</${h?'th':'td'}>`}).join('')}</tr>`).join('')}</table></div>`}
+  if(e.t==='quiz'){const ff=FONTS[e.ff]||FONTS.aileron;
+    return`<div class="${cls}${(mode!=='show'||!e.ans)?' shown':''}" ${id} ${e.ans?'data-ans="1"':''} style="${base}font-size:${e.fs}px;font-family:${ff}"><div class="qq">${esc(e.q)}</div><div class="qo">${e.opts.map((o,i)=>`<div class="qopt${i===e.correct?' ok':''}"><span class="ql">${'ABCDEF'[i]}</span><span class="qt2">${esc(o)}</span>${i===e.correct?'<span class="qk">✓ Correct</span>':''}</div>`).join('')}</div></div>`}
+  return''}
+function slideHTML(d,s,i,total,mode){
+  const bg=s.bg||d.bg||{type:'solid',color:CREAM};let bgs='',bgx='';
+  if(bg.type==='grad')bgs=`background:${GRADS[bg.grad]||GRADS.grad1}`;
+  else if(bg.type==='img'){bgs=`background:${bg.color||'#000'}`;bgx=`<div class="bgi" ${bg.img?`data-img="${bg.img}"`:''} style="${bg.img&&IMG[bg.img]?`background-image:url(&quot;${IMG[bg.img]}&quot;)`:''}"></div>${bg.dim?`<div class="bgd" style="background:rgba(0,0,0,${bg.dim/100})"></div>`:''}`}
+  else bgs=`background:${bg.color||CREAM}`;
+  const dark=bgDark(bg),lg={show:true,corner:'tr',size:'sm',...(d.logo||{}),...(s.logo||{})};
+  const foot=d.foot!==false&&!s.nofoot?`<div class="sft" style="color:${dark?'#BFD8CB':'#6B7A72'}"><span>${esc(d.footText||'The Verbal Company')}</span><span>${i+1} / ${total}</span></div>`:'';
+  const logo=lg.show?`<div class="slg ${lg.corner} ${lg.size}${foot&&lg.corner[0]==='b'?' up':''}"><img src="${LOGO}" alt=""></div>`:'';
+  return`<div class="sx" data-sid="${s.id}" style="${bgs}">${bgx}${(s.els||[]).map(e=>elHTML(e,mode)).join('')}${foot}${logo}</div>`}
+const FITC=new Map();
+function fitAll(root){root.querySelectorAll('.e-text[data-fit]').forEach(el=>{const fs=+el.dataset.fs,key=el.dataset.fit;
+  if(FITC.has(key)){const v=FITC.get(key);if(v!==fs)el.style.fontSize=v+'px';return}
+  const tx=el.firstElementChild;if(!tx)return;const cs=getComputedStyle(el);const avail=el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const availW=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  const fits=()=>tx.scrollHeight<=avail+1&&tx.scrollWidth<=availW+2;
+  if(el.clientHeight===0)return;
+  if(fits()){FITC.set(key,fs);return}
+  let lo=10,hi=fs;while(hi-lo>1){const mid=Math.floor((lo+hi)/2);el.style.fontSize=mid+'px';if(fits())lo=mid;else hi=mid}
+  el.style.fontSize=lo+'px';FITC.set(key,lo)})}
+function paint(root){hydrate(root);fitAll(root)}
+
+/* ---------- editor state ---------- */
+const EDS={on:false,n:0,d:null,cur:0,sel:null,editing:null,hist:[],fut:[],base:true,saveT:null,k:1,drag:null,nudgeAt:0,lastCell:null,editSnap:null,editPushed:false,liveT:null,fieldSnap:null,saving:false};
+const curSlide=()=>EDS.d.slides[EDS.cur];
+const selEl=()=>EDS.sel?curSlide().els.find(e=>e.id===EDS.sel)||null:null;
+const fixCur=()=>{EDS.cur=Math.max(0,Math.min(EDS.cur,EDS.d.slides.length-1));if(EDS.sel&&!selEl())EDS.sel=null};
+
+function openEditor(n,at){closePlan();if(PR.on)closeShow();
+  EDS.on=true;EDS.n=n;EDS.d=clone(getDeck(n));EDS.base=!ED.decks[n];EDS.cur=0;EDS.sel=null;EDS.editing=null;EDS.hist=[];EDS.fut=[];
+  EDS.cur=Math.max(0,Math.min(at||0,EDS.d.slides.length-1));
+  $('#ed').classList.add('on');document.body.classList.add('noscroll');$('#edpanel').classList.remove('open');
+  setSave(EDS.base?'Original slides':'Saved ✓');edAll();requestAnimationFrame(()=>{fitStage();drawSel()})}
+async function closeEditor(){stopEditing();await doSave();EDS.on=false;$('#ed').classList.remove('on');document.body.classList.remove('noscroll');render()}
+function edAll(){renderTop();renderList();renderStage();renderPanel();renderNotes()}
+
+/* ---------- history + saving ---------- */
+function pushHist(snap){EDS.hist.push(snap||JSON.stringify(EDS.d));if(EDS.hist.length>80)EDS.hist.shift();EDS.fut=[];EDS.base=false}
+function mut(fn,o={}){if(EDS.editing&&!o.keepEditing)stopEditing(true);if(!o.noHist)pushHist();else EDS.base=false;fn(EDS.d);edChanged(o)}
+function edChanged(o={}){fixCur();scheduleSave();renderTop();if(o.light){refreshThumb(EDS.cur);return}renderList();if(!o.keepStage)renderStage();else drawSel();if(!o.keepPanel)renderPanel();if(!o.keepNotes)renderNotes()}
+function setSave(t,err){const s=$('#edsave');if(s){s.textContent=t;s.classList.toggle('err',!!err)}}
+function scheduleSave(){setSave('Saving…');clearTimeout(EDS.saveT);EDS.saveT=setTimeout(doSave,450)}
+async function doSave(){clearTimeout(EDS.saveT);if(!EDS.d)return;const n=EDS.n;
+  try{if(EDS.base){delete ED.decks[n];await kvDel('tvc_deck_'+n);setSave(ED.plans[n]?'Original slides (from your plan)':'Original slides');return}
+    ED.decks[n]=clone(EDS.d);const ok=await kvSet('tvc_deck_'+n,ED.decks[n]);setSave(ok?'Saved ✓':'Saved for this visit only',!ok)}
+  catch(e){setSave('Not saved',1);storageWarn(e)}}
+function undo(){if(EDS.editing)stopEditing();if(!EDS.hist.length){toast('Nothing to undo');return}EDS.fut.push(JSON.stringify(EDS.d));EDS.d=JSON.parse(EDS.hist.pop());EDS.base=false;EDS.sel=null;edChanged()}
+function redo(){if(EDS.editing)stopEditing();if(!EDS.fut.length){toast('Nothing to redo');return}EDS.hist.push(JSON.stringify(EDS.d));EDS.d=JSON.parse(EDS.fut.pop());EDS.base=false;EDS.sel=null;edChanged()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&EDS.on){liveCommit();doSave()}});
+window.addEventListener('pagehide',()=>{if(EDS.on){liveCommit();doSave()}});
+
+/* ---------- top bar, list, stage, notes ---------- */
+const totalMin=d=>d.slides.filter(s=>!s.hidden).reduce((a,s)=>a+(+s.dur||0),0);
+function renderTop(){const d=EDS.d,t=$('#edtitle');if(document.activeElement!==t)t.value=d.title||'';
+  $('#edcls').textContent=`Class ${EDS.n} · ${d.slides.length} slides${d.slides.some(s=>s.hidden)?` (${d.slides.filter(s=>s.hidden).length} hidden)`:''}`;
+  $('#edtime').textContent=`⏱ ${totalMin(d)} min`;$('#edundo').disabled=!EDS.hist.length;$('#edredo').disabled=!EDS.fut.length}
+function thumbHTML(d,s,i,tot){return`<div class="thv"><div class="thc">${slideHTML(d,s,i,tot,'thumb')}</div>${s.hidden?'<span class="thh">Hidden</span>':''}</div>`}
+function renderList(){const d=EDS.d,L=$('#edlist'),tot=d.slides.length,sc=L.scrollTop,sl=L.scrollLeft;
+  L.innerHTML=d.slides.map((s,i)=>`<div class="th${i===EDS.cur?' on':''}${s.hidden?' hid':''}" data-si="${i}" draggable="true" role="button" tabindex="0" aria-label="Slide ${i+1}${s.hidden?' (hidden)':''}">
+    <div class="thtop"><b>${i+1}</b><span>${s.dur?s.dur+' min':''}</span></div>${thumbHTML(d,s,i,tot)}
+    ${i===EDS.cur?`<div class="tha"><button data-sa="up" aria-label="Move slide up" ${i===0?'disabled':''}>↑</button><button data-sa="down" aria-label="Move slide down" ${i===tot-1?'disabled':''}>↓</button><button data-sa="dup" aria-label="Duplicate slide">⧉</button><button data-sa="hide" aria-label="${s.hidden?'Show slide':'Hide slide'}">${s.hidden?'👁':'🚫'}</button><button data-sa="del" aria-label="Delete slide">🗑</button></div>`:''}</div>`).join('')
+    +`<div class="ladd"><button class="btn pri" data-sa="add">+ Add slide</button><button class="btn sm" data-sa="copyfrom">Copy from class…</button></div>`;
+  L.scrollTop=sc;L.scrollLeft=sl;paint(L);const on=L.querySelector('.th.on');if(on&&!isVisibleIn(on,L))on.scrollIntoView({block:'nearest',inline:'nearest'})}
+const isVisibleIn=(el,box)=>{const a=el.getBoundingClientRect(),b=box.getBoundingClientRect();return a.top>=b.top-2&&a.bottom<=b.bottom+2&&a.left>=b.left-2&&a.right<=b.right+2};
+function refreshThumb(i){const th=$(`#edlist .th[data-si="${i}"] .thv`);if(!th)return;const d=EDS.d;th.outerHTML=thumbHTML(d,d.slides[i],i,d.slides.length);paint($(`#edlist .th[data-si="${i}"]`))}
+function renderStage(){const d=EDS.d,s=curSlide(),st=$('#stgin');st.innerHTML=slideHTML(d,s,EDS.cur,d.slides.length,'edit')+'<div class="selb" id="selb"></div>';paint(st);markSel();drawSel()}
+function fitStage(){const w=$('#stgwrap');if(!w)return;const W=w.clientWidth-20,H=w.clientHeight-20;if(W<=0||H<=0)return;const k=Math.max(0.05,Math.min(W/SW,H/SH));EDS.k=k;
+  const b=$('#stgbox');b.style.width=SW*k+'px';b.style.height=SH*k+'px';$('#stgin').style.transform=`scale(${k})`;$('#ed').style.setProperty('--k',k)}
+function markSel(){document.querySelectorAll('#stgin .el.sel').forEach(x=>x.classList.remove('sel'));if(EDS.sel){const n=$(`#stgin .el[data-eid="${EDS.sel}"]`);if(n)n.classList.add('sel')}}
+function drawSel(){const b=$('#selb');if(!b)return;const e=selEl();if(!e){b.style.display='none';return}
+  b.style.display='block';Object.assign(b.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px',transform:e.rot?`rotate(${e.rot}deg)`:''});
+  b.classList.toggle('editing',EDS.editing===e.id);b.innerHTML=EDS.editing===e.id?'':['nw','n','ne','e','se','s','sw','w'].map(h=>`<i class="hd ${h}" data-h="${h}"></i>`).join('')}
+function renderNotes(){const t=$('#ednotes');if(document.activeElement!==t)t.value=curSlide().notes||''}
+function goSlide(i){if(i===EDS.cur)return;stopEditing();EDS.cur=Math.max(0,Math.min(i,EDS.d.slides.length-1));EDS.sel=null;renderList();renderStage();renderPanel();renderNotes()}
+
+/* ---------- text editing on the canvas ---------- */
+function placeCaret(el,ev){const s=getSelection();try{let r=null;
+  if(ev&&document.caretRangeFromPoint)r=document.caretRangeFromPoint(ev.clientX,ev.clientY);
+  else if(ev&&document.caretPositionFromPoint){const p=document.caretPositionFromPoint(ev.clientX,ev.clientY);if(p){r=document.createRange();r.setStart(p.offsetNode,p.offset)}}
+  if(!r||!el.contains(r.startContainer)){r=document.createRange();r.selectNodeContents(el);r.collapse(false)}s.removeAllRanges();s.addRange(r)}catch(e){}}
+function startEditing(id,ev){const e=curSlide().els.find(x=>x.id===id);if(!e||(e.t!=='text'&&e.t!=='table'))return;if(EDS.editing===id)return;if(EDS.editing)stopEditing();
+  EDS.editing=id;EDS.sel=id;EDS.editSnap=JSON.stringify(EDS.d);EDS.editPushed=false;const node=$(`#stgin [data-eid="${id}"]`);if(!node)return;markSel();drawSel();
+  if(e.t==='text'){const tx=node.querySelector('.tx');node.classList.add('editing');tx.contentEditable='true';tx.spellcheck=true;tx.focus({preventScroll:true});placeCaret(tx,ev)}
+  else{node.classList.add('editing');node.querySelectorAll('th,td').forEach(c=>c.contentEditable='true');const c=(ev&&ev.target&&ev.target.closest&&ev.target.closest('th,td'))||node.querySelector('th,td');
+    if(c){c.focus({preventScroll:true});placeCaret(c,ev);EDS.lastCell=c.dataset.rc}}
+  renderPanel()}
+function readEditing(){const id=EDS.editing;const e=id&&curSlide().els.find(x=>x.id===id);const node=id&&$(`#stgin [data-eid="${id}"]`);if(!e||!node)return null;
+  if(e.t==='text'){const h=clean(node.querySelector('.tx').innerHTML);return h!==e.html?()=>{e.html=h}:null}
+  const ch=[];node.querySelectorAll('[data-rc]').forEach(c=>{const[r,k]=c.dataset.rc.split('-').map(Number);const h=clean(c.innerHTML);if(e.rows[r]&&e.rows[r][k]!==h)ch.push([r,k,h])});
+  return ch.length?()=>ch.forEach(([r,k,h])=>{e.rows[r][k]=h}):null}
+function liveCommit(){clearTimeout(EDS.liveT);if(!EDS.editing)return;const f=readEditing();if(!f)return;if(!EDS.editPushed){pushHist(EDS.editSnap);EDS.editPushed=true}EDS.base=false;f();scheduleSave();renderTop();refreshThumb(EDS.cur)}
+function stopEditing(quiet){if(!EDS.editing)return;liveCommit();EDS.editing=null;const n=$('#stgin .el.editing');if(n){n.classList.remove('editing');n.querySelectorAll('[contenteditable]').forEach(c=>c.removeAttribute('contenteditable'))}
+  try{getSelection().removeAllRanges()}catch(e){}if(!quiet){renderStage();renderPanel()}}
+function fmtCmd(cmd,val){const e=selEl();if(!e)return;if(e.t==='table'&&EDS.editing!==e.id){toast('Double-click the table first, then select the text to format');return}
+  if(e.t!=='text'&&e.t!=='table')return;let tmp=false;
+  if(EDS.editing!==e.id){startEditing(e.id);tmp=true;const tx=$(`#stgin [data-eid="${e.id}"] .tx`);const r=document.createRange();r.selectNodeContents(tx);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+  try{document.execCommand('styleWithCSS',false,true)}catch(x){}try{document.execCommand(cmd,false,val)}catch(x){}
+  if(tmp)stopEditing();else{liveCommit();}}
+function selectionInEditing(){const id=EDS.editing;if(!id)return false;const s=getSelection();if(!s.rangeCount||s.isCollapsed)return false;const n=$(`#stgin [data-eid="${id}"]`);return n&&n.contains(s.anchorNode)}
+
+/* ---------- pointer: select, move, resize ---------- */
+function stageDown(ev){if(ev.button>0)return;const t=ev.target;const hd=t.closest('.hd');
+  if(hd&&selEl()){beginDrag(ev,'resize',hd.dataset.h,true);return}
+  const el=t.closest('#stgin .el');
+  if(EDS.editing){if(el&&el.dataset.eid===EDS.editing)return;stopEditing()}
+  if(document.activeElement&&document.activeElement.matches('input,textarea,select'))document.activeElement.blur();
+  if(!el){if(EDS.sel){EDS.sel=null;markSel();drawSel();renderPanel()}return}
+  const id=el.dataset.eid,was=EDS.sel===id;EDS.sel=id;markSel();drawSel();if(!was)renderPanel();beginDrag(ev,'move',null,was)}
+function beginDrag(ev,mode,h,was){const e=selEl();if(!e)return;ev.preventDefault();
+  EDS.drag={x0:ev.clientX,y0:ev.clientY,ox:e.x,oy:e.y,ow:e.w,oh:e.h,moved:false,snap:JSON.stringify(EDS.d),mode,h,was,ev,pid:ev.pointerId};
+  try{$('#stgwrap').setPointerCapture(ev.pointerId)}catch(x){}}
+function stageMove(ev){const g=EDS.drag;if(!g||ev.pointerId!==g.pid)return;const k=EDS.k,dx=(ev.clientX-g.x0)/k,dy=(ev.clientY-g.y0)/k;
+  if(!g.moved&&Math.hypot(ev.clientX-g.x0,ev.clientY-g.y0)<4)return;g.moved=true;const e=selEl();if(!e)return;const R=Math.round;
+  if(g.mode==='move'){e.x=R(g.ox+dx);e.y=R(g.oy+dy)}
+  else{const H=g.h;let x=g.ox,y=g.oy,w=g.ow,h=g.oh;
+    if(H.includes('e'))w=g.ow+dx;if(H.includes('s'))h=g.oh+dy;if(H.includes('w')){w=g.ow-dx;x=g.ox+dx}if(H.includes('n')){h=g.oh-dy;y=g.oy+dy}
+    if(ev.shiftKey&&H.length===2&&g.oh){const r=g.ow/g.oh;if(w/h>r)w=h*r;else h=w/r;if(H.includes('w'))x=g.ox+g.ow-w;if(H.includes('n'))y=g.oy+g.oh-h}
+    if(w<16){if(H.includes('w'))x-=16-w;w=16}if(h<16){if(H.includes('n'))y-=16-h;h=16}e.x=R(x);e.y=R(y);e.w=R(w);e.h=R(h)}
+  const n=$(`#stgin .el[data-eid="${e.id}"]`);if(n){n.style.left=e.x+'px';n.style.top=e.y+'px';n.style.width=e.w+'px';n.style.height=e.h+'px'}drawSel()}
+function stageUp(ev){const g=EDS.drag;if(!g||ev.pointerId!==g.pid)return;EDS.drag=null;try{$('#stgwrap').releasePointerCapture(ev.pointerId)}catch(x){}
+  if(g.moved){pushHist(g.snap);edChanged()}
+  else if(g.was&&g.mode==='move'){const e=selEl();if(e&&(e.t==='text'||e.t==='table'))startEditing(e.id,g.ev)}}
+function stageDbl(ev){const el=ev.target.closest('#stgin .el');if(!el)return;const e=curSlide().els.find(x=>x.id===el.dataset.eid);if(!e)return;
+  if(e.t==='img'){EDS.sel=e.id;pickImage(f=>insertImageFile(f,e.id))}else if(e.t==='text'||e.t==='table')startEditing(e.id,ev);else if(e.t==='quiz'){EDS.sel=e.id;renderPanel();openPanelMobile();const q=$('#edpanel [data-q="q"]');q&&q.focus()}}
+
+/* ---------- slide-level actions ---------- */
+function newSlideFromLayout(lay,extra){const c={label:'Class '+EDS.n,...(LAYOUTS[lay]||LAYOUTS.blank).sample,...(extra||{})};return mkSlide(lay,c,5,'')}
+async function addSlide(){const lay=await pickLayout('Add a slide');if(!lay)return;mut(d=>{d.slides.splice(EDS.cur+1,0,newSlideFromLayout(lay));EDS.cur++;EDS.sel=null})}
+async function replaceLayout(){const lay=await pickLayout('Replace this slide with a layout');if(!lay)return;
+  const r=await dlg({title:'Replace this slide?',html:'<p>The slide content is replaced by the new layout. Your speaker notes stay. You can undo this.</p>',buttons:[{label:'Cancel'},{label:'Replace',cls:'pri',v:1}]});if(!r.v)return;
+  mut(d=>{const s=d.slides[EDS.cur],ns=newSlideFromLayout(lay);Object.assign(s,{layout:ns.layout,els:ns.els,bg:ns.bg,logo:ns.logo,nofoot:ns.nofoot});EDS.sel=null})}
+function dupSlide(){mut(d=>{const s=clone(curSlide());s.id=uidE();s.els.forEach(e=>e.id=uidE());d.slides.splice(EDS.cur+1,0,s);EDS.cur++;EDS.sel=null});toast('Slide duplicated')}
+function delSlide(){if(EDS.d.slides.length<=1){toast('A class needs at least one slide');return}mut(d=>{d.slides.splice(EDS.cur,1);EDS.sel=null});snack('Slide deleted')}
+function moveSlide(from,to){if(to<0||to>=EDS.d.slides.length||from===to)return;mut(d=>{const[s]=d.slides.splice(from,1);d.slides.splice(to,0,s);EDS.cur=to;EDS.sel=null})}
+function snack(msg){const s=$('#edsnack');s.querySelector('span').textContent=msg;s.classList.add('on');clearTimeout(snack.t);snack.t=setTimeout(()=>s.classList.remove('on'),6000)}
+
+/* ---------- element-level actions ---------- */
+function addEl(e,o={}){mut(()=>{curSlide().els.push(e);EDS.sel=e.id});if(o.edit)setTimeout(()=>{startEditing(e.id);const tx=$(`#stgin [data-eid="${e.id}"] .tx`);if(tx){const r=document.createRange();r.selectNodeContents(tx);const s=getSelection();s.removeAllRanges();s.addRange(r)}},30)}
+function insertText(){addEl(TX(440,300,400,90,'New text',{fs:32}),{edit:1})}
+function insertShape(kind){const line=kind==='line'||kind==='arrow';addEl(SH_(kind,490,line?340:260,line?300:200,line?40:200))}
+function insertTable(){addEl(TB(240,200,800,240,[['Heading 1','Heading 2','Heading 3'],['','',''],['','','']]))}
+function insertQuiz(){addEl(QZ(200,180,880,400,'Your question?',['Option A','Option B','Option C'],0));openPanelMobile()}
+function insertEmoji(ch){addEl(TX(540,260,200,200,ch,{fs:120,align:'center',va:'middle',fit:false,lh:1}))}
+function delEl(){const e=selEl();if(!e)return;mut(()=>{curSlide().els=curSlide().els.filter(x=>x.id!==e.id);EDS.sel=null});snack('Deleted')}
+function dupEl(){const e=selEl();if(!e)return;const c=clone(e);c.id=uidE();c.x+=24;c.y+=24;mut(()=>{curSlide().els.push(c);EDS.sel=c.id})}
+function layer(dir){const e=selEl();if(!e)return;mut(()=>{const a=curSlide().els,i=a.indexOf(e);a.splice(i,1);
+  const j=dir==='front'?a.length:dir==='back'?0:dir==='fwd'?Math.min(a.length,i+1):Math.max(0,i-1);a.splice(j,0,e)},{keepPanel:true})}
+function setEl(prop,val,o={}){const e=selEl();if(!e)return;if(e[prop]===val)return;mut(()=>{e[prop]=val;if(prop==='fs'&&e.t==='text')e.fit=e.fit},{keepPanel:o.keepPanel!==false,...o})}
+function setSlide(prop,val){mut(()=>{curSlide()[prop]=val},{keepPanel:false})}
+function nudge(dx,dy){const e=selEl();if(!e)return;const now=Date.now();if(now-EDS.nudgeAt>700)pushHist();EDS.nudgeAt=now;e.x+=dx;e.y+=dy;EDS.base=false;
+  const n=$(`#stgin .el[data-eid="${e.id}"]`);if(n){n.style.left=e.x+'px';n.style.top=e.y+'px'}drawSel();scheduleSave();renderTop();clearTimeout(nudge.t);nudge.t=setTimeout(()=>{refreshThumb(EDS.cur);renderPanel()},400)}
+
+/* ---------- images ---------- */
+function pickImage(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{if(i.files[0])cb(i.files[0])};i.click()}
+async function insertImageFile(file,replaceId,pos){if(!file||!/^image\//.test(file.type)){toast('That file is not an image');return}
+  setSave('Saving image…');let r;try{r=await storeImage(file)}catch(e){toast("Couldn't read that image");setSave('Saved ✓');return}
+  const e=replaceId&&curSlide().els.find(x=>x.id===replaceId);
+  if(e&&e.t==='img'){mut(()=>{e.src=r.key;e.zoom=1;e.px=50;e.py=50},{keepPanel:false})}
+  else{let w=Math.min(640,r.w),h=Math.round(w*r.h/r.w);if(h>480){h=480;w=Math.round(h*r.w/r.h)}
+    const x=pos?Math.round(pos.x-w/2):Math.round((SW-w)/2),y=pos?Math.round(pos.y-h/2):Math.round((SH-h)/2);
+    addEl({...IM(Math.max(0,x),Math.max(0,y),w,h,{alt:''}),src:r.key,fit:'cover'})}
+  toast('Image added – add alt text in the panel')}
+async function setBgImage(file,all){if(!file)return;let r;try{r=await storeImage(file)}catch(e){toast("Couldn't read that image");return}
+  mut(d=>{const b={type:'img',img:r.key,dim:30,color:'#000000'};if(all){d.bg=b;d.slides.forEach(s=>s.bg=null)}else curSlide().bg=b},{keepPanel:false})}
+
+/* ---------- in-page dialogs (no alert/confirm/prompt) ---------- */
+function dlg(o){return new Promise(res=>{const w=$('#dlg');const prev=document.activeElement;
+  w.innerHTML=`<div class="dbox${o.wide?' wide':''}" role="dialog" aria-modal="true" aria-labelledby="dlgt"><h3 id="dlgt">${esc(o.title)}</h3><div class="dbody">${o.html||''}</div><div class="dbtns">${(o.buttons||[{label:'Close'}]).map((b,i)=>`<button class="btn ${b.cls||''}" data-dv="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;
+  w.classList.add('on');let closed=false;
+  const done=r=>{if(closed)return;closed=true;w.classList.remove('on');w.onclick=null;document.removeEventListener('keydown',kh,true);try{prev&&prev.focus&&prev.focus({preventScroll:true})}catch(e){}res(r)};
+  const kh=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done({v:null,root:w})}};document.addEventListener('keydown',kh,true);
+  w.onclick=e=>{const b=e.target.closest('[data-dv]');if(b){const bt=(o.buttons||[])[+b.dataset.dv]||{};if(bt.check&&!bt.check(w))return;done({v:bt.v,root:w})}else if(e.target===w)done({v:null,root:w})};
+  if(o.onOpen)o.onOpen(w,v=>done({v,root:w}));
+  setTimeout(()=>{const f=(o.focus&&w.querySelector(o.focus))||w.querySelector('[autofocus]')||w.querySelector('.dbtns .pri')||w.querySelector('.dbtns button');f&&f.focus()},40)})}
+const confirmDlg=(title,html,yes='Continue',danger)=>dlg({title,html,buttons:[{label:'Cancel'},{label:yes,cls:danger?'warn':'pri',v:1}]}).then(r=>!!r.v);
+function pickLayout(title){return dlg({title,wide:1,focus:'[data-lay]',html:`<div class="lgrid">${Object.entries(LAYOUTS).map(([k,L])=>`<button class="lcard" data-lay="${k}"><div class="lthumb"><div class="lthc">${slideHTML(EDS.d||newDeckShell(1,[]),newSlideFromLayout(k),0,1,'thumb')}</div></div><span>${L.ico} ${esc(L.label)}</span></button>`).join('')}</div>`,
+  buttons:[{label:'Cancel'}],onOpen:(w,done)=>{paint(w);w.querySelectorAll('[data-lay]').forEach(b=>b.addEventListener('click',()=>done(b.dataset.lay)))}}).then(r=>r.v)}
+const EMOJI='🎯 📝 💬 🗣️ 🎤 📞 💼 🏢 🤝 ✅ ❌ ⭐ 🔥 💡 📚 ✏️ 📌 ⏰ 🎉 👏 👍 🙌 😀 😅 🤔 😎 🧠 📊 📈 🍽️ ✈️ 🏠 👨‍👩‍👧 🎬 🎭 ☕ 🚀 ❓ ❗ ➡️ 🌟 🏆 🎓 📅 🕒 💻 📧 🛒 🏥 🚗'.split(' ');
+async function emojiPicker(){const r=await dlg({title:'Add an emoji icon',wide:1,html:`<div class="emg">${EMOJI.map(e=>`<button class="emb" data-em="${e}" aria-label="${e}">${e}</button>`).join('')}</div><label class="f" for="emx">Or type / paste any emoji</label><input class="inp" id="emx" maxlength="16" style="max-width:200px">`,
+  buttons:[{label:'Cancel'},{label:'Add typed emoji',cls:'pri',v:'typed'}],onOpen:(w,done)=>w.querySelectorAll('[data-em]').forEach(b=>b.addEventListener('click',()=>done(b.dataset.em)))});
+  let v=r.v==='typed'?(r.root.querySelector('#emx').value||'').trim():r.v;if(v)insertEmoji(v)}
+async function copyFromClass(){const r=await dlg({title:'Copy a slide from another class',wide:1,html:`<div class="row"><label class="f" for="cfn" style="margin:0">Class number</label><input class="inp" id="cfn" type="number" min="1" max="${TOTAL}" value="${EDS.n>1?EDS.n-1:2}" style="max-width:110px"><button class="btn" id="cfgo">Show slides</button></div><p class="mut sm" id="cft"></p><div class="lgrid" id="cfgrid"></div>`,
+  buttons:[{label:'Cancel'}],onOpen:(w,done)=>{const show=()=>{const m=Math.max(1,Math.min(TOTAL,+w.querySelector('#cfn').value||1));const d=m===EDS.n?EDS.d:getDeck(m);
+    w.querySelector('#cft').textContent=`Class ${m}: ${title(m)} – tap a slide to copy it after slide ${EDS.cur+1}.`;
+    w.querySelector('#cfgrid').innerHTML=d.slides.map((s,i)=>`<button class="lcard" data-cf="${i}"><div class="lthumb"><div class="lthc">${slideHTML(d,s,i,d.slides.length,'thumb')}</div></div><span>${i+1}${s.hidden?' (hidden)':''}</span></button>`).join('');paint(w);
+    w.querySelectorAll('[data-cf]').forEach(b=>b.addEventListener('click',()=>done({d,i:+b.dataset.cf})))};
+    w.querySelector('#cfgo').addEventListener('click',show);w.querySelector('#cfn').addEventListener('keydown',e=>{if(e.key==='Enter')show()});show()}});
+  if(!r.v)return;const s=clone(r.v.d.slides[r.v.i]);s.id=uidE();s.els.forEach(e=>e.id=uidE());s.hidden=false;mut(d=>{d.slides.splice(EDS.cur+1,0,s);EDS.cur++;EDS.sel=null});toast('Slide copied')}
+
+/* ---------- properties panel ---------- */
+const sws=(key,cur,none)=>`<div class="sws">${none?`<button class="sw swn${!cur?' on':''}" data-col="${key}" data-v="" title="None" aria-label="No colour">∅</button>`:''}${SWATCH.map(([c,l])=>`<button class="sw${String(cur||'').toLowerCase()===c.toLowerCase()?' on':''}" data-col="${key}" data-v="${c}" style="background:${c}" title="${l}" aria-label="${l}"></button>`).join('')}<label class="swc" title="Custom colour"><input type="color" data-colpick="${key}" value="${/^#[0-9a-f]{6}$/i.test(cur||'')?cur:'#053924'}" aria-label="Custom colour">＋</label></div>`;
+const pg=(t,b)=>`<div class="pgrp"><h4>${t}</h4>${b}</div>`;
+const nIn=(p,v,lab,o='')=>`<label class="ni">${lab}<input class="inp" type="number" data-num="${p}" value="${v}" ${o}></label>`;
+const chk=(attr,on,lab)=>`<label class="chk"><input type="checkbox" ${attr} ${on?'checked':''}> ${lab}</label>`;
+const sel=(attr,cur,opts)=>`<select class="inp" ${attr}>${opts.map(([v,l])=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+const TNAME={text:'Text box',img:'Image',shape:'Shape',table:'Table',quiz:'Quiz'};
+function renderPanel(){const P=$('#edpanel');if(!P)return;const st=P.scrollTop;const e=selEl();
+  P.innerHTML=`<div class="phd"><b>${e?TNAME[e.t]:'Slide '+(EDS.cur+1)}</b><button class="ib pclose" data-act="pclose" aria-label="Close panel">✕</button></div>`+(e?elPanel(e):slidePanel());P.scrollTop=st}
+function elPanel(e){let h=`<div class="tbar"><button data-act="dupel">⧉ Duplicate</button><button data-act="delel" class="warn">🗑 Delete</button><button data-act="desel">Done</button></div>`;
+  const fontSel=sel('data-set="ff"',e.ff,Object.entries(FONT_LABEL));
+  if(e.t==='text'){h+=pg('Text',`<p class="hint">${EDS.editing===e.id?'Typing… select words to format just those words.':'Double-click the box (or tap it twice) to type.'}</p>
+    <div class="tbar fmtb"><button class="fmt" data-fmt="bold" aria-label="Bold"><b>B</b></button><button class="fmt" data-fmt="italic" aria-label="Italic"><i>I</i></button><button class="fmt" data-fmt="underline" aria-label="Underline"><u>U</u></button><button class="fmt" data-fmt="insertUnorderedList">• List</button><button class="fmt" data-fmt="insertOrderedList">1. List</button><button class="fmt" data-fmt="removeFormat">Clear</button></div>
+    <div class="tbar">${[['left','⯇ Left'],['center','Centre'],['right','Right ⯈']].map(([a,l])=>`<button data-set="align" data-v="${a}" class="${e.align===a?'on':''}">${l}</button>`).join('')}</div>
+    <div class="tbar">${[['top','Top'],['middle','Middle'],['bottom','Bottom']].map(([a,l])=>`<button data-set="va" data-v="${a}" class="${e.va===a?'on':''}">${l}</button>`).join('')}</div>
+    <label class="lb2">Font</label>${fontSel}
+    <label class="lb2">Size</label><div class="stepper"><button data-step="fs" data-v="-2" aria-label="Smaller">A−</button><input class="inp" type="number" data-num="fs" value="${e.fs}" min="8" max="300" aria-label="Font size"><button data-step="fs" data-v="2" aria-label="Bigger">A+</button></div>
+    ${chk('data-bool="fit"',e.fit,'Shrink text to fit the box')}
+    <label class="lb2">Text colour${EDS.editing===e.id?' (selected words, or the whole box)':''}</label>${sws('el.color',e.color)}
+    <label class="lb2">Line spacing</label>${sel('data-set="lh"',e.lh,[[1,'Tight'],[1.15,'1.15'],[1.3,'Normal'],[1.5,'1.5'],[1.8,'Loose']])}`)+
+    pg('Box',`<label class="lb2">Fill</label>${sws('el.fill',e.fill,1)}<label class="lb2">Border</label>${sws('el.bc',e.bc,1)}<div class="g3i">${nIn('bw',e.bw,'Border','min="0" max="40"')}${nIn('rad',e.rad,'Corners','min="0" max="400"')}${nIn('pad',e.pad,'Padding','min="0" max="200"')}</div>`)}
+  else if(e.t==='img'){h+=pg('Image',`<div class="tbar"><button data-act="imgrep">${e.src?'Replace image…':'Choose image…'}</button></div>
+    <label class="lb2" for="altin">Alt text (what the picture shows)</label><input class="inp" id="altin" data-set="alt" value="${esc(e.alt||'')}" placeholder="e.g. Two colleagues shaking hands">
+    <label class="lb2">Fit</label>${sel('data-set="fit"',e.fit,[['cover','Fill the box (crop edges)'],['contain','Show the whole picture']])}
+    <label class="lb2">Crop: zoom ${(+e.zoom).toFixed(2)}×</label><input type="range" data-num="zoom" min="1" max="4" step="0.05" value="${e.zoom}" aria-label="Zoom">
+    <label class="lb2">Crop: left ↔ right</label><input type="range" data-num="px" min="0" max="100" value="${e.px}" aria-label="Horizontal position">
+    <label class="lb2">Crop: top ↕ bottom</label><input type="range" data-num="py" min="0" max="100" value="${e.py}" aria-label="Vertical position">
+    <div class="g3i">${nIn('rad',e.rad,'Corners','min="0" max="400"')}</div>`)}
+  else if(e.t==='shape'){const line=e.kind==='line'||e.kind==='arrow';h+=pg('Shape',`<label class="lb2">Type</label>${sel('data-set="kind"',e.kind,[['rect','Rectangle'],['circle','Circle'],['line','Line'],['arrow','Arrow']])}
+    ${line?'':`<label class="lb2">Fill</label>${sws('el.fill',e.fill,1)}`}<label class="lb2">${line?'Colour':'Border'}</label>${sws('el.stroke',e.stroke,!line)}
+    <div class="g3i">${nIn('sw',e.sw,line?'Thickness':'Border','min="0" max="40"')}${line?'':nIn('rad',e.rad,'Corners','min="0" max="400"')}</div>${line?'<p class="hint">Use Rotate below to tilt a line or arrow.</p>':''}`)}
+  else if(e.t==='table'){h+=pg('Table',`<p class="hint">Double-click a cell to type. Row and column buttons work on the last cell you clicked.</p>
+    <div class="tbar"><button data-act="addrow">+ Row</button><button data-act="delrow">− Row</button><button data-act="addcol">+ Column</button><button data-act="delcol">− Column</button></div>
+    ${chk('data-bool="head"',e.head,'Header row')}<label class="lb2">Header colour</label>${sws('el.hc',e.hc)}
+    <label class="lb2">Font</label>${fontSel}<label class="lb2">Size</label><div class="stepper"><button data-step="fs" data-v="-2">A−</button><input class="inp" type="number" data-num="fs" value="${e.fs}" min="8" max="120" aria-label="Font size"><button data-step="fs" data-v="2">A+</button></div>
+    <div class="tbar fmtb"><button class="fmt" data-fmt="bold"><b>B</b></button><button class="fmt" data-fmt="italic"><i>I</i></button><button class="fmt" data-fmt="underline"><u>U</u></button></div>`)}
+  else if(e.t==='quiz'){h+=pg('Quiz',`<label class="lb2" for="qq">Question</label><textarea class="inp" id="qq" data-q="q" rows="2">${esc(e.q)}</textarea>
+    <label class="lb2">Options – tick the correct one</label>${e.opts.map((o,i)=>`<div class="qrow"><input type="radio" name="qc" data-qc="${i}" ${i===e.correct?'checked':''} aria-label="Option ${'ABCDEF'[i]} is correct"><b>${'ABCDEF'[i]}</b><input class="inp" data-qo="${i}" value="${esc(o)}" aria-label="Option ${'ABCDEF'[i]}"><button class="ib" data-act="qdel" data-i="${i}" aria-label="Remove option" ${e.opts.length<=2?'disabled':''}>✕</button></div>`).join('')}
+    ${e.opts.length<6?'<div class="tbar"><button data-act="qadd">+ Add option</button></div>':''}${chk('data-bool="ans"',e.ans,'Reveal the answer on click (in Present)')}
+    <label class="lb2">Font</label>${fontSel}<label class="lb2">Size</label><div class="stepper"><button data-step="fs" data-v="-2">A−</button><input class="inp" type="number" data-num="fs" value="${e.fs}" min="8" max="120"><button data-step="fs" data-v="2">A+</button></div>`)}
+  h+=pg('Position &amp; size',`<div class="g4i">${nIn('x',e.x,'X')}${nIn('y',e.y,'Y')}${nIn('w',e.w,'W','min="8"')}${nIn('h',e.h,'H','min="8"')}</div><div class="g3i">${nIn('rot',e.rot||0,'Rotate °','min="-360" max="360"')}</div>
+    <div class="tbar"><button data-act="front">To front</button><button data-act="fwd">Forward</button><button data-act="bwd">Backward</button><button data-act="back">To back</button></div>`);
+  h+=pg('Show on click',chk('data-bool="reveal"',e.reveal,'Appear on click in Present')+(e.t==='text'?chk('data-bool="rli"',e.rli,'Reveal bullet points one by one'):''));
+  return h}
+function slidePanel(){const d=EDS.d,s=curSlide(),bg=s.bg||d.bg||{type:'solid',color:CREAM},lg={show:true,corner:'tr',size:'sm',...(d.logo||{}),...(s.logo||{})};
+  const L=LAYOUTS[s.layout];
+  return pg('This slide',`<p class="hint">${L?'Layout: '+esc(L.label)+'. ':''}Click anything on the slide to edit it. Add items with the toolbar above the slide.</p>
+    <div class="tbar"><button data-act="relayout">Change layout…</button><button data-act="resetslide">Reset slide</button></div>
+    <div class="g3i"><label class="ni">Minutes<input class="inp" type="number" data-snum="dur" min="0" max="240" value="${s.dur||0}"></label></div>${chk('data-sbool="hidden"',s.hidden,'Hide this slide (skipped in Present)')}`)+
+  pg('Background',`<label class="lb2">Colour</label>${sws('bg.slide',bg.type==='solid'?bg.color:'')}<label class="lb2">TVC gradient</label><div class="tbar">${Object.keys(GRADS).map(g=>`<button class="gsw${bg.type==='grad'&&bg.grad===g?' on':''}" data-grad="${g}" style="background:${GRADS[g]};color:${g==='grad1'||g==='grad2'?'#fff':'#053924'}">${GRAD_LABEL[g]}</button>`).join('')}</div>
+    <label class="lb2">Picture</label><div class="tbar"><button data-act="bgimg">Choose picture…</button>${bg.type==='img'?'<button data-act="bgnone">Remove picture</button>':''}</div>
+    ${bg.type==='img'?`<label class="lb2">Darken ${bg.dim||0}%</label><input type="range" data-bgdim min="0" max="90" value="${bg.dim||0}" aria-label="Darken picture">`:''}
+    <div class="tbar"><button data-act="bgall">Use on all slides</button>${s.bg?'<button data-act="bgreset">Use the deck background</button>':''}</div>`)+
+  pg('Logo',`${chk('data-logo="show"',lg.show,'Show logo on this slide')}<div class="g2i"><label class="ni">Corner${sel('data-logo="corner"',lg.corner,[['tl','Top left'],['tr','Top right'],['bl','Bottom left'],['br','Bottom right']])}</label><label class="ni">Size${sel('data-logo="size"',lg.size,[['sm','Small'],['lg','Large']])}</label></div><div class="tbar"><button data-act="logoall">Use on all slides</button></div>`)+
+  pg('Footer',`${chk('data-sfoot',!s.nofoot,'Show footer and slide number')}<label class="lb2" for="fttx">Footer text (all slides)</label><input class="inp" id="fttx" data-dset="footText" value="${esc(d.footText||'')}">`)+
+  pg('Keyboard',`<p class="hint">Ctrl+Z undo · Ctrl+Y redo · Ctrl+D duplicate · Delete removes the selected item · arrows nudge (Shift = 10 px) · Esc stops typing · Page Up/Down change slide</p>`)}
+function openPanelMobile(){if(matchMedia('(max-width:900px)').matches)$('#edpanel').classList.add('open')}
+
+/* ---------- panel + toolbar events ---------- */
+function applyColor(key,v){const e=selEl();
+  if(key==='el.color'){if(selectionInEditing()){fmtCmd('foreColor',v);return}setEl('color',v,{keepPanel:false});return}
+  if(key.startsWith('el.')){setEl(key.slice(3),v,{keepPanel:false});return}
+  if(key==='bg.slide')setSlide('bg',{type:'solid',color:v})}
+const tableAt=()=>{const e=selEl();if(!e||e.t!=='table')return null;const[r,c]=(EDS.lastCell||'').split('-').map(Number);return{e,r:isFinite(r)?r:e.rows.length-1,c:isFinite(c)?c:e.rows[0].length-1}};
+async function panelAct(a,t){const e=selEl(),s=curSlide(),d=EDS.d;
+  switch(a){
+  case'pclose':$('#edpanel').classList.remove('open');break;
+  case'dupel':dupEl();break;case'delel':delEl();break;case'desel':stopEditing();EDS.sel=null;markSel();drawSel();renderPanel();break;
+  case'front':case'back':case'fwd':case'bwd':layer(a==='bwd'?'bwd':a);break;
+  case'imgrep':pickImage(f=>insertImageFile(f,e.id));break;
+  case'addrow':{const T=tableAt();if(T)mut(()=>T.e.rows.splice(T.r+1,0,T.e.rows[0].map(()=>'')));break}
+  case'delrow':{const T=tableAt();if(T&&T.e.rows.length>1)mut(()=>{T.e.rows.splice(T.r,1);EDS.lastCell=null});break}
+  case'addcol':{const T=tableAt();if(T)mut(()=>T.e.rows.forEach(r=>r.splice(T.c+1,0,'')));break}
+  case'delcol':{const T=tableAt();if(T&&T.e.rows[0].length>1)mut(()=>{T.e.rows.forEach(r=>r.splice(T.c,1));EDS.lastCell=null});break}
+  case'qadd':if(e&&e.opts.length<6)mut(()=>e.opts.push('New option'),{keepPanel:false});break;
+  case'qdel':{const i=+t.dataset.i;if(e&&e.opts.length>2)mut(()=>{e.opts.splice(i,1);if(e.correct>=e.opts.length)e.correct=0;else if(e.correct>i)e.correct--},{keepPanel:false});break}
+  case'relayout':replaceLayout();break;
+  case'resetslide':resetSlide();break;
+  case'bgimg':pickImage(f=>setBgImage(f,false));break;
+  case'bgnone':setSlide('bg',null);break;
+  case'bgall':mut(d=>{d.bg=clone(s.bg||d.bg);d.slides.forEach(x=>{if(x.layout!=='cover'&&x.layout!=='thanks'||x===s)x.bg=null})},{keepPanel:false});toast('Background used on all slides (title and thank-you slides keep theirs)');break;
+  case'bgreset':setSlide('bg',null);break;
+  case'logoall':mut(d=>{d.logo={show:true,corner:'tr',size:'sm',...(d.logo||{}),...(s.logo||{})};d.slides.forEach(x=>x.logo=null)},{keepPanel:false});toast('Logo setting used on all slides');break;
+  }}
+function wireEditor(){const ed=$('#ed');
+  $('#stgwrap').addEventListener('pointerdown',stageDown);$('#stgwrap').addEventListener('pointermove',stageMove);
+  $('#stgwrap').addEventListener('pointerup',stageUp);$('#stgwrap').addEventListener('pointercancel',stageUp);$('#stgwrap').addEventListener('dblclick',stageDbl);
+  $('#stgin').addEventListener('input',()=>{clearTimeout(EDS.liveT);EDS.liveT=setTimeout(liveCommit,600)});
+  $('#stgin').addEventListener('focusin',e=>{const c=e.target.closest&&e.target.closest('[data-rc]');if(c)EDS.lastCell=c.dataset.rc});
+  try{new ResizeObserver(()=>{if(EDS.on){fitStage();drawSel()}}).observe($('#stgwrap'))}catch(e){window.addEventListener('resize',()=>{if(EDS.on){fitStage();drawSel()}})}
+  // keep the text selection when pressing format buttons
+  ed.addEventListener('pointerdown',e=>{if(e.target.closest('.fmt,[data-col],.swc'))e.preventDefault()});
+  ed.addEventListener('mousedown',e=>{if(e.target.closest('.fmt,[data-col]'))e.preventDefault()});
+  ed.addEventListener('click',e=>{const t=e.target.closest('button,[data-si],.th');if(!t)return;const D=t.dataset;
+    if(t.id==='edback'){closeEditor();return}if(t.id==='edundo'){undo();return}if(t.id==='edredo'){redo();return}
+    if(t.id==='edplay'){stopEditing();present(EDS.n,EDS.cur,true);return}
+    if(t.id==='edmore'){$('#edmenu').classList.toggle('on');return}
+    if(t.id==='edpt'){$('#edpanel').classList.toggle('open');return}
+    if(t.closest('#edsnack')){$('#edsnack').classList.remove('on');undo();return}
+    if(D.m){$('#edmenu').classList.remove('on');menuAct(D.m);return}
+    if(D.ins){const k=D.ins;if(k==='text')insertText();else if(k==='image')pickImage(f=>insertImageFile(f));else if(k==='emoji')emojiPicker();else if(k==='table')insertTable();else if(k==='quiz')insertQuiz();else insertShape(k);return}
+    if(D.sa){const a=D.sa;if(a==='add')addSlide();else if(a==='copyfrom')copyFromClass();else if(a==='dup')dupSlide();else if(a==='del')delSlide();
+      else if(a==='up')moveSlide(EDS.cur,EDS.cur-1);else if(a==='down')moveSlide(EDS.cur,EDS.cur+1);else if(a==='hide'){setSlide('hidden',!curSlide().hidden);toast(curSlide().hidden?'Slide hidden – it is skipped in Present':'Slide shown again')}return}
+    if(D.si!==undefined&&!e.target.closest('button')){goSlide(+D.si);return}
+    if(D.fmt){fmtCmd(D.fmt);return}
+    if(D.col!==undefined){applyColor(D.col,D.v);return}
+    if(D.grad){setSlide('bg',{type:'grad',grad:D.grad});return}
+    if(D.set&&D.v!==undefined){setEl(D.set,D.v,{keepPanel:false});return}
+    if(D.step){const e2=selEl();if(e2)setEl(D.step,Math.max(8,Math.min(300,(+e2[D.step]||0)+(+D.v))),{keepPanel:false});return}
+    if(D.act){panelAct(D.act,t);return}});
+  document.addEventListener('click',e=>{if(!e.target.closest('.menu'))$('#edmenu')&&$('#edmenu').classList.remove('on')});
+  ed.addEventListener('keydown',e=>{const th=e.target.closest&&e.target.closest('.th');if(th&&(e.key==='Enter'||e.key===' ')&&e.target===th){e.preventDefault();goSlide(+th.dataset.si)}});
+  ed.addEventListener('change',e=>{const t=e.target,D=t.dataset;
+    if(D.colpick){applyColor(D.colpick,t.value);return}
+    if(D.num){let v=+t.value;if(!isFinite(v))return;if(['x','y','w','h','rot','bw','rad','pad','sw'].includes(D.num))v=Math.round(v);setEl(D.num,v,{keepPanel:D.num==='zoom'||D.num==='px'||D.num==='py'?false:true});if(D.num==='zoom')renderPanel();return}
+    if(D.set){setEl(D.set,D.set==='lh'?+t.value:t.value,{keepPanel:D.set!=='kind'&&D.set!=='fit'?true:false});return}
+    if(D.bool){setEl(D.bool,t.checked);return}
+    if(D.snum){setSlide(D.snum,Math.max(0,Math.min(240,+t.value||0)));return}
+    if(D.sbool){setSlide(D.sbool,t.checked);return}
+    if(D.sfoot!==undefined){setSlide('nofoot',!t.checked);return}
+    if(D.logo){const d=EDS.d,s=curSlide();const lg={show:true,corner:'tr',size:'sm',...(d.logo||{}),...(s.logo||{})};lg[D.logo]=D.logo==='show'?t.checked:t.value;setSlide('logo',lg);return}
+    if(D.dset){const v=t.value;mut(d=>{d[D.dset]=v},{keepPanel:true});return}
+    if(D.bgdim!==undefined){const s=curSlide(),b=clone(s.bg||EDS.d.bg);b.dim=+t.value;setSlide('bg',b);return}
+    if(D.q){const e2=selEl();if(e2&&e2.q!==t.value)mut(()=>{e2.q=t.value},{keepPanel:true});return}
+    if(D.qo!==undefined){const e2=selEl();if(e2)mut(()=>{e2.opts[+D.qo]=t.value},{keepPanel:true});return}
+    if(D.qc!==undefined){const e2=selEl();if(e2)mut(()=>{e2.correct=+D.qc},{keepPanel:true});return}});
+  ed.addEventListener('input',e=>{const t=e.target;if(t.dataset.num&&t.type==='range'){const e2=selEl();if(!e2)return;e2[t.dataset.num]=+t.value;const n=$(`#stgin .el[data-eid="${e2.id}"] img`);if(n){n.style.transform=`scale(${e2.zoom})`;n.style.objectPosition=n.style.transformOrigin=`${e2.px}% ${e2.py}%`}}});
+  // notes + deck title: live autosave, one undo step per visit to the box
+  const notes=$('#ednotes'),tt=$('#edtitle');
+  [notes,tt].forEach(x=>{x.addEventListener('focus',()=>{EDS.fieldSnap=JSON.stringify(EDS.d)});x.addEventListener('blur',()=>{if(EDS.fieldSnap&&EDS.fieldSnap!==JSON.stringify(EDS.d)){EDS.hist.push(EDS.fieldSnap);if(EDS.hist.length>80)EDS.hist.shift();EDS.fut=[];renderTop()}EDS.fieldSnap=null})});
+  notes.addEventListener('input',()=>{curSlide().notes=notes.value;EDS.base=false;scheduleSave()});
+  tt.addEventListener('input',()=>{EDS.d.title=tt.value;EDS.base=false;scheduleSave()});
+  // slide list drag & drop (desktop)
+  const L=$('#edlist');let dragI=null;
+  L.addEventListener('dragstart',e=>{const th=e.target.closest('.th');if(!th)return;dragI=+th.dataset.si;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','slide')}catch(x){}th.classList.add('dragging')});
+  L.addEventListener('dragover',e=>{if(dragI===null)return;e.preventDefault();L.querySelectorAll('.th').forEach(x=>x.classList.remove('dropb','dropa'));const th=e.target.closest('.th');if(!th)return;const r=th.getBoundingClientRect();
+    const horiz=getComputedStyle(L).flexDirection==='row';th.classList.add((horiz?e.clientX<r.left+r.width/2:e.clientY<r.top+r.height/2)?'dropb':'dropa')});
+  L.addEventListener('drop',e=>{if(dragI===null)return;e.preventDefault();const th=e.target.closest('.th');const from=dragI;dragI=null;if(!th){renderList();return}
+    let to=+th.dataset.si;const after=th.classList.contains('dropa');if(after)to++;if(to>from)to--;moveSlide(from,to)});
+  L.addEventListener('dragend',()=>{dragI=null;L.querySelectorAll('.th').forEach(x=>x.classList.remove('dropb','dropa','dragging'))});
+  // images: paste and drop
+  document.addEventListener('paste',e=>{if(!EDS.on||PR.on||$('#dlg').classList.contains('on'))return;const cd=e.clipboardData;if(!cd)return;
+    const f=[...(cd.files||[])].find(x=>/^image\//.test(x.type))||[...(cd.items||[])].filter(i=>i.kind==='file'&&/^image\//.test(i.type)).map(i=>i.getAsFile())[0];
+    if(f){e.preventDefault();const t=selEl();insertImageFile(f,t&&t.t==='img'?t.id:null);return}
+    if(EDS.editing){e.preventDefault();const tx=cd.getData('text/plain');if(tx)document.execCommand('insertText',false,tx)}});
+  const W=$('#stgwrap');W.addEventListener('dragover',e=>{if([...(e.dataTransfer.types||[])].includes('Files')){e.preventDefault();W.classList.add('drop')}});
+  W.addEventListener('dragleave',()=>W.classList.remove('drop'));
+  W.addEventListener('drop',e=>{W.classList.remove('drop');const f=[...(e.dataTransfer.files||[])].find(x=>/^image\//.test(x.type));if(!f)return;e.preventDefault();
+    const r=$('#stgin').getBoundingClientRect(),pos={x:(e.clientX-r.left)/EDS.k,y:(e.clientY-r.top)/EDS.k};const tgt=e.target.closest('#stgin .e-img');insertImageFile(f,tgt?tgt.dataset.eid:null,pos)})}
+function edKey(e){const k=e.key,mod=e.ctrlKey||e.metaKey,inField=e.target.matches&&e.target.matches('input,textarea,select'),typing=!!EDS.editing;
+  if(mod&&!e.altKey&&(k==='z'||k==='Z')&&!e.shiftKey){if(inField||typing)return;e.preventDefault();undo();return}
+  if(mod&&(k==='y'||k==='Y'||((k==='z'||k==='Z')&&e.shiftKey))){if(inField||typing)return;e.preventDefault();redo();return}
+  if(mod&&(k==='s'||k==='S')){e.preventDefault();liveCommit();doSave();return}
+  if(mod&&(k==='d'||k==='D')){if(inField||typing)return;e.preventDefault();if(selEl())dupEl();else dupSlide();return}
+  if(typing){if(k==='Escape'){e.preventDefault();stopEditing()}return}
+  if(inField)return;
+  if(k==='Escape'){if(EDS.sel){EDS.sel=null;markSel();drawSel();renderPanel()}return}
+  if(k==='Delete'||k==='Backspace'){if(selEl()){e.preventDefault();delEl()}else if(k==='Delete'){e.preventDefault();delSlide()}return}
+  if(k==='PageDown'){e.preventDefault();goSlide(EDS.cur+1);return}if(k==='PageUp'){e.preventDefault();goSlide(EDS.cur-1);return}
+  if(k.startsWith('Arrow')){const st=e.shiftKey?10:1;if(selEl()){e.preventDefault();nudge(k==='ArrowLeft'?-st:k==='ArrowRight'?st:0,k==='ArrowUp'?-st:k==='ArrowDown'?st:0)}
+    else if(k==='ArrowDown'||k==='ArrowRight'){if(e.target.closest&&e.target.closest('#edlist,#stgwrap')||e.target===document.body){e.preventDefault();goSlide(EDS.cur+1)}}
+    else if(e.target.closest&&e.target.closest('#edlist,#stgwrap')||e.target===document.body){e.preventDefault();goSlide(EDS.cur-1)}return}
+  if((k==='Enter'||k==='F2')&&selEl()){const x=selEl();if(x.t==='text'||x.t==='table'){e.preventDefault();startEditing(x.id)}}}
+
+/* ---------- More menu ---------- */
+async function menuAct(m){const n=EDS.n;
+  if(m==='present0'){stopEditing();present(n,0,true)}
+  else if(m==='pdf'){stopEditing();await doSave();printDeck(EDS.d,n)}
+  else if(m==='json'){stopEditing();await exportDeck(n,EDS.d)}
+  else if(m==='import'){importDeckFile(n)}
+  else if(m==='copyfrom')copyFromClass();
+  else if(m==='resetslide')resetSlide();
+  else if(m==='resetall'){if(await confirmDlg(`Reset Class ${n} to the original?`,'<p>All slide edits for this class are replaced by the original slides (built from the lesson plan). You can still press Undo straight after.</p>','Reset class',1)){
+      pushHist();EDS.d=baseDeck(n);EDS.base=true;EDS.cur=0;EDS.sel=null;edChanged();toast('Class reset to the original slides')}}
+  else if(m==='plan'){await closeEditor();openPlanEdit(n)}
+  else if(m==='regen')regenSlides(n)}
+async function resetSlide(){const s=curSlide(),b=baseDeck(EDS.n).slides.find(x=>x.id===s.id);
+  if(!b){toast('You added this slide, so it has no original. Delete it instead.');return}
+  if(await confirmDlg('Reset this slide?','<p>The slide goes back to the original content, background and notes. You can undo this.</p>','Reset slide',1))mut(d=>{d.slides[EDS.cur]=b;EDS.sel=null})}
+async function regenSlides(n){const edited=EDS.on&&EDS.n===n?!EDS.base:!!ED.decks[n];
+  if(!edited){toast('These slides already follow your lesson plan');return}
+  const r=await dlg({title:'Regenerate slides from the lesson plan?',html:'<p>This <b>replaces all your manual slide edits</b> for this class with fresh slides built from the lesson plan.</p><p class="mut sm">Keep a copy first: it downloads this deck as a .json file you can import later.</p>',
+    buttons:[{label:'Cancel'},{label:'Keep a copy, then regenerate',cls:'pri',v:'copy'},{label:'Regenerate',cls:'warn',v:'go'}]});if(!r.v)return;
+  if(r.v==='copy')await exportDeck(n,EDS.on&&EDS.n===n?EDS.d:ED.decks[n]);
+  if(EDS.on&&EDS.n===n){pushHist();EDS.d=baseDeck(n);EDS.base=true;EDS.cur=0;EDS.sel=null;edChanged()}else{delete ED.decks[n];await kvDel('tvc_deck_'+n);render()}
+  toast('Slides rebuilt from the lesson plan')}
+
+/* ---------- Present mode (shows the edited deck) ---------- */
+const PR={on:false,d:null,n:0,order:[],i:0,steps:[],step:0,blank:false,notes:false,win:null,fromEd:false,sx:null};
+function present(n,from,fromEd){closePlan();const d=fromEd&&EDS.on&&EDS.n===n?EDS.d:getDeck(n);
+  const order=d.slides.map((s,i)=>i).filter(i=>!d.slides[i].hidden);if(!order.length){toast('Every slide in this class is hidden');return}
+  Object.assign(PR,{on:true,d,n,order,fromEd:!!fromEd,blank:false});let p=order.findIndex(i=>i>=(from||0));PR.i=p<0?order.length-1:p;
+  $('#show').classList.add('on');$('#pblank').classList.remove('on');document.body.classList.add('noscroll');$('#pnotes').classList.toggle('on',PR.notes);prShow(false);setTimeout(()=>$('#deck').focus(),30)}
+function prFit(){const box=$('#deck'),pb=$('#pbox');if(!pb)return;const W=box.clientWidth-16,H=box.clientHeight-16,k=Math.max(0.05,Math.min(W/SW,H/SH));
+  pb.style.width=SW*k+'px';pb.style.height=SH*k+'px';pb.firstElementChild.style.transform=`scale(${k})`}
+function prShow(all){const d=PR.d,s=d.slides[PR.order[PR.i]];
+  $('#deck').innerHTML=`<div class="pbox" id="pbox"><div class="pin">${slideHTML(d,s,PR.i,PR.order.length,'show')}</div></div>`;prFit();const pin=$('#pbox .pin');paint(pin);
+  const steps=[];pin.querySelectorAll('.sx > .el').forEach(el=>{
+    if(el.dataset.rli){const lis=el.querySelectorAll('li');if(lis.length){lis.forEach(li=>{li.classList.add('rvh');steps.push({el:li})});return}}
+    if(el.classList.contains('rv')){el.classList.add('rvh');steps.push({el})}
+    if(el.classList.contains('e-quiz')&&el.dataset.ans)steps.push({el,ans:1})});
+  PR.steps=steps;PR.step=0;if(all)while(PR.step<steps.length)prStep();prCount();prNotes()}
+function prStep(){const st=PR.steps[PR.step++];if(!st)return;if(st.ans)st.el.classList.add('shown');else st.el.classList.remove('rvh')}
+function prNext(){if(PR.blank){prBlank();return}if(PR.step<PR.steps.length){prStep();prCount();return}if(PR.i<PR.order.length-1){PR.i++;prShow(false)}else toast('That was the last slide – press Esc to close')}
+function prPrev(){if(PR.blank){prBlank();return}if(PR.i>0){PR.i--;prShow(true)}}
+function prGo(i){PR.i=Math.max(0,Math.min(i,PR.order.length-1));prShow(false)}
+function prCount(){const left=PR.steps.length-PR.step;$('#sn').textContent=`Slide ${PR.i+1} of ${PR.order.length}${left?` · ${left} more on click`:''}`}
+function prNoteText(){const s=PR.d.slides[PR.order[PR.i]];return s.notes||'No speaker notes for this slide.'}
+function prNotes(){$('#pnotes').textContent=prNoteText();
+  const w=PR.win;if(w&&!w.closed){try{const nx=PR.order[PR.i+1]!==undefined?PR.d.slides[PR.order[PR.i+1]]:null;const t=s=>{const e=s&&s.els.find(x=>x.t==='text'&&x.fs>=40)||s&&s.els.find(x=>x.t==='text');return e?e.html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,90):''};
+    w.document.getElementById('h').textContent=`Class ${PR.n} · Slide ${PR.i+1} of ${PR.order.length}`;w.document.getElementById('n').textContent=prNoteText();w.document.getElementById('x').textContent=nx?'Next: '+t(nx):'Last slide'}catch(e){}}}
+function prNotesWin(){try{const w=window.open('','tvcnotes','width=680,height=560');if(!w){toast('Pop-ups are blocked – allow pop-ups to open the notes window');return}PR.win=w;
+  w.document.open();w.document.write('<!DOCTYPE html><title>Speaker notes – TVC</title><style>body{font:22px/1.5 Arial,sans-serif;margin:0;padding:24px;background:#0c1411;color:#e7efe9}#h{color:#ffb27a;font-weight:700;font-size:16px}#n{white-space:pre-wrap;margin:14px 0 22px}#x{color:#9db0a5;font-size:16px;border-top:1px solid #25342d;padding-top:12px}</style><div id="h"></div><div id="n"></div><div id="x"></div>');w.document.close();prNotes()}catch(e){toast("Couldn't open the notes window")}}
+function prBlank(){PR.blank=!PR.blank;$('#pblank').classList.toggle('on',PR.blank)}
+function prFull(){const e=$('#show');(document.fullscreenElement?document.exitFullscreen():e.requestFullscreen?e.requestFullscreen():Promise.reject()).catch(()=>toast("Full screen isn't available here"))}
+function closeShow(){if(!PR.on)return;PR.on=false;$('#show').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  if(!EDS.on)document.body.classList.remove('noscroll');else{const i=PR.order[PR.i];if(PR.fromEd&&i!==undefined)goSlide(i)}}
+function presentKey(e){const k=e.key;if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();prNext()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prPrev()}
+  else if(k==='Home'){e.preventDefault();prGo(0)}else if(k==='End'){e.preventDefault();prGo(PR.order.length-1)}
+  else if(k==='b'||k==='B'||k==='.'){e.preventDefault();prBlank()}else if(k==='f'||k==='F'){e.preventDefault();prFull()}
+  else if(k==='n'||k==='N'){e.preventDefault();PR.notes=!PR.notes;$('#pnotes').classList.toggle('on',PR.notes);prFit()}
+  else if(k==='Escape'){e.preventDefault();closeShow()}}
+function wirePresent(){const dk=$('#deck');
+  $('#sx').onclick=closeShow;$('#sp').onclick=prPrev;$('#sn2').onclick=prNext;$('#sf').onclick=prFull;$('#pb').onclick=prBlank;$('#pw').onclick=prNotesWin;
+  $('#pn').onclick=()=>{PR.notes=!PR.notes;$('#pnotes').classList.toggle('on',PR.notes);prFit()};$('#pblank').onclick=prBlank;
+  dk.addEventListener('pointerdown',e=>{PR.sx={x:e.clientX,y:e.clientY,t:Date.now()}});
+  dk.addEventListener('pointerup',e=>{const s=PR.sx;PR.sx=null;if(!s||!PR.on)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){dx<0?prNext():prPrev();return}
+    if(Math.abs(dx)<10&&Math.abs(dy)<10){const r=dk.getBoundingClientRect();e.clientX<r.left+r.width/3?prPrev():prNext()}});
+  window.addEventListener('resize',()=>{if(PR.on)prFit()});document.addEventListener('fullscreenchange',()=>{if(PR.on)setTimeout(prFit,60)})}
+
+/* ---------- PDF (print: one 16:9 slide per page) ---------- */
+function hydrateAll(root){return Promise.all([...root.querySelectorAll('[data-img]')].map(async e=>{const u=await imgURL(e.dataset.img);if(!u)return;
+  if(e.tagName==='IMG'){if(e.src!==u)e.src=u;await new Promise(r=>{if(e.complete&&e.naturalWidth)return r();e.onload=e.onerror=r;setTimeout(r,5000)})}else e.style.backgroundImage=`url("${u}")`}))}
+async function printDeck(d,n){const pa=$('#printArea'),vis=d.slides.filter(s=>!s.hidden);if(!vis.length){toast('Every slide is hidden');return}
+  toast('Preparing the PDF…');pa.innerHTML=vis.map((s,j)=>`<div class="pslide">${slideHTML(d,s,j,vis.length,'print')}</div>`).join('');pa.classList.add('on');
+  await hydrateAll(pa);try{await document.fonts.ready}catch(e){}fitAll(pa);
+  const t=document.title;document.title=`TVC Class ${n} - ${(d.title||title(n)).replace(/[\\/:*?"<>|]/g,' ')}`;
+  const after=()=>{window.removeEventListener('afterprint',after);document.title=t;pa.classList.remove('on');pa.innerHTML=''};window.addEventListener('afterprint',after);
+  setTimeout(()=>{window.print();setTimeout(()=>{if(pa.classList.contains('on')&&!matchMedia('print').matches)after()},1500)},150)}
+
+/* ---------- export / import ---------- */
+function download(name,text,type){const b=new Blob([text],{type:type||'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
+async function exportDeck(n,d){const images=await collectImages({a:d});download(`TVC-Class-${n}-slides.json`,JSON.stringify({type:'tvc-deck',v:1,n,title:d.title,exported:new Date().toISOString(),deck:d,images}));toast(`Class ${n} slides exported`)}
+function pickJSON(cb){const i=document.createElement('input');i.type='file';i.accept='.json,.txt,application/json,text/plain';i.onchange=async()=>{const f=i.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(e){toast("That file isn't a valid .json export");return}cb(j)};i.click()}
+function importDeckFile(defN){pickJSON(async j=>{const deck=j&&(j.type==='tvc-deck'?j.deck:(Array.isArray(j.slides)?j:null));if(!deck||!Array.isArray(deck.slides)){toast('That file is not a TVC slides export');return}
+  const r=await dlg({title:'Import slides',html:`<p><b>${esc(deck.title||'Untitled deck')}</b> – ${deck.slides.length} slides${j.n?` (exported from Class ${+j.n})`:''}.</p><label class="f" for="imn">Load into class number</label><input class="inp" id="imn" type="number" min="1" max="${TOTAL}" value="${defN||+j.n||1}" style="max-width:120px" autofocus>`,buttons:[{label:'Cancel'},{label:'Import',cls:'pri',v:1}]});if(!r.v)return;
+  const m=Math.max(1,Math.min(TOTAL,Math.round(+r.root.querySelector('#imn').value||1)));
+  const has=ED.decks[m]||(EDS.on&&EDS.n===m&&!EDS.base);
+  if(!(await confirmDlg(`Load these slides into Class ${m}?`,has?`<p>Class ${m} already has slide edits. They will be <b>replaced</b>. Export them first if you want a copy.</p>`:`<p>Class ${m} will use these slides instead of the original ones. You can reset it later.</p>`,'Import',!!has)))return;
+  let nd;try{nd=normDeck(deck,m)}catch(e){toast('That slides file is damaged');return}
+  await saveImportedImages(j.images);ED.decks[m]=nd;await kvSet('tvc_deck_'+m,nd);
+  if(EDS.on&&EDS.n===m){pushHist();EDS.d=clone(nd);EDS.base=false;EDS.cur=0;EDS.sel=null;edChanged()}else render();toast(`Slides imported into Class ${m}`)})}
+const PLAN_STR=['title','obj','g','rule','formula','roleplay','speak','sp','review','task','hw','asg','testnotes'];
+function normPlan(o){if(!o||typeof o!=='object')return null;const r={};
+  PLAN_STR.forEach(k=>{if(typeof o[k]==='string')r[k]=txt(o[k],4000)});
+  ['ex','mis','acts'].forEach(k=>{if(Array.isArray(o[k]))r[k]=o[k].slice(0,30).map(x=>txt(x,600))});
+  ['id','ph','rubric'].forEach(k=>{if(Array.isArray(o[k]))r[k]=o[k].slice(0,30).map(x=>[txt(x&&x[0],200),txt(x&&x[1],600)])});
+  if(Array.isArray(o.v))r.v=o.v.slice(0,12).map(x=>[0,1,2,3].map(i=>txt(x&&x[i],300)));
+  if(Array.isArray(o.flow))r.flow=o.flow.slice(0,20).map(x=>[txt(x&&x[0],100),num(x&&x[1],5,0,300),txt(x&&x[2],600)]);
+  return Object.keys(r).length?r:null}
+const normCnote=o=>o&&typeof o==='object'?{teach:txt(o.teach,8000),covered:txt(o.covered,8000),carry:txt(o.carry,8000)}:null;
+async function applyEdits(x){const c={decks:0,plans:0,cnotes:0};if(!x||typeof x!=='object')return c;await saveImportedImages(x.images);
+  const each=async(src,kind,fn)=>{for(const k in src||{}){const n=+k;if(!(n>=1&&n<=TOTAL))continue;let v;try{v=fn(src[k],n)}catch(e){v=null}if(!v)continue;ED[kindKey(kind)][n]=v;await kvSet('tvc_'+kind+'_'+n,v);c[kindKey(kind)]++}};
+  await each(x.decks,'deck',(d,n)=>normDeck(d,n));await each(x.plans,'plan',normPlan);await each(x.cnotes,'cnote',normCnote);return c}
+const countEdits=x=>({d:Object.keys((x&&x.decks)||{}).length,p:Object.keys((x&&x.plans)||{}).length,c:Object.keys((x&&x.cnotes)||{}).length});
+async function exportAll(){const images=await collectImages(ED.decks);download(`TVC-all-edits-${today()}.json`,JSON.stringify({type:'tvc-edits',v:1,exported:new Date().toISOString(),decks:ED.decks,plans:ED.plans,cnotes:ED.cnotes,images}));toast('All edits exported')}
+function importAll(){pickJSON(async j=>{const x=j&&(j.type==='tvc-edits'?j:j.edits);if(!x||(!x.decks&&!x.plans&&!x.cnotes)){toast('That file has no slide or lesson-plan edits');return}const c=countEdits(x);
+  if(!(await confirmDlg('Import these edits?',`<p>${c.d} slide deck(s), ${c.p} lesson plan(s) and ${c.c} class note(s). Classes in the file replace the same classes here; other classes are kept.</p>`,'Import')))return;
+  const r=await applyEdits(x);render();toast(`Imported ${r.decks} deck(s), ${r.plans} plan(s), ${r.cnotes} note set(s)`)})}
+async function gcImages(){const used=new Set();Object.values(ED.decks).forEach(d=>deckImageKeys(d,used));if(EDS.d)deckImageKeys(EDS.d,used);
+  let c=0;for(const k of await kvKeys())if(String(k).startsWith('tvc_img_')&&!used.has(k)){await kvDel(k);c++}toast(c?`Removed ${c} unused image(s)`:'No unused images');render()}
+async function wipeEdits(){if(!(await confirmDlg('Delete all slide and lesson-plan edits?','<p>Every class goes back to its original slides and lesson plan, and class notes are deleted. Batches, ticks, attendance and marks are not touched.</p><p class="mut sm">Export your edits first if you might want them back.</p>','Delete all edits',1)))return;
+  for(const k of await kvKeys())if(/^tvc_(deck|plan|cnote|img)_/.test(k))await kvDel(k);ED.decks={};ED.plans={};ED.cnotes={};render();toast('All edits deleted')}
+
+/* ---------- full backup (batches + edits) ---------- */
+let BK='';
+async function buildBackup(){const has=Object.keys(ED.decks).length+Object.keys(ED.plans).length+Object.keys(ED.cnotes).length;
+  if(!has)return JSON.stringify(S);const images=await collectImages(ED.decks);return JSON.stringify({...S,edits:{v:1,decks:ED.decks,plans:ED.plans,cnotes:ED.cnotes,images}})}
+async function fillBackup(){const bk=$('#bk');if(!bk)return;const btns=[$('#bkcopy'),$('#bkdl')];btns.forEach(b=>b&&(b.disabled=true));bk.value='Preparing backup…';
+  try{BK=await buildBackup()}catch(e){BK=JSON.stringify(S)}if(!$('#bk'))return;const mb=BK.length/1048576;
+  $('#bk').value=BK.length>150000?BK.slice(0,2000)+`\n\n… (${mb.toFixed(1)} MB in total – use Copy backup or Download backup file)`:BK;
+  $('#bkinfo').textContent=`Includes ${S.batches.length} batch${S.batches.length===1?'':'es'}${Object.keys(ED.decks).length?`, slide edits for ${Object.keys(ED.decks).length} class(es)`:''}${Object.keys(ED.plans).length?`, ${Object.keys(ED.plans).length} edited lesson plan(s)`:''}${Object.keys(ED.cnotes).length?`, notes for ${Object.keys(ED.cnotes).length} class(es)`:''} · ${mb<0.1?Math.max(1,Math.round(BK.length/1024))+' KB':mb.toFixed(1)+' MB'}`;
+  btns.forEach(b=>b&&(b.disabled=false))}
+async function restore(txt0){let j;try{j=JSON.parse(String(txt0||'').trim())}catch(e){toast("That doesn't look like a TVC backup");return}
+  const list=Array.isArray(j)?j:j&&Array.isArray(j.batches)?j.batches:null,ex=j&&!Array.isArray(j)&&j.edits&&typeof j.edits==='object'?j.edits:null;
+  if(!list&&!ex){toast("That doesn't look like a TVC backup");return}
+  const good=(list||[]).filter(nb=>nb&&nb.name&&Array.isArray(nb.students)),c=countEdits(ex);
+  const same=good.filter(nb=>S.batches.some(x=>x.name===nb.name)).length;
+  const ok=await confirmDlg('Restore this backup?',`<p>${good.length} batch${good.length===1?'':'es'}${same?` (${same} with the same name will be <b>replaced</b>)`:''}${ex?`, slide edits for ${c.d} class(es), ${c.p} lesson plan(s) and ${c.c} class note set(s) (same classes are replaced)`:''}.</p><p class="mut sm">Anything not in the backup is kept.</p>`,'Restore');
+  if(!ok)return;let n=0;
+  for(const nb of good){['done','att','asg','tests','notes'].forEach(k=>nb[k]=nb[k]&&typeof nb[k]==='object'?nb[k]:{});
+    const old=S.batches.find(x=>x.name===nb.name);if(old){S.batches=S.batches.filter(x=>x!==old);if(old.id!==nb.id)dirty.add(old.id)}nb.id=nb.id||'b-'+uid8();S.batches.push(nb);touch(nb);n++}
+  let r=null;if(ex)r=await applyEdits(ex);render();
+  toast(`Restored ${n} batch${n===1?'':'es'}${r?` and edits for ${r.decks+r.plans+r.cnotes} item(s)`:''}`)}
+
+/* ---------- lesson-plan editor ---------- */
+const PLANF=[['title','Topic / class title','text'],['obj','Objective','area'],['g','Grammar point','text'],['rule','Grammar rule','area'],['formula','Formula (e.g. Subject + am/is/are + rest)','text'],
+  ['ex','Example sentences – one per line','lines'],['mis',"Common mistakes – one per line, like: 'He very busy' → 'He is very busy'",'lines'],['v','Vocabulary (6 words)','vocab'],
+  ['id','Idioms – one per line: idiom | meaning','pairs'],['ph','Phrasal verbs – one per line: verb | meaning','pairs'],['roleplay','Role-play script – one line per speaker, e.g. Rohan: Hi, I’m Rohan.','area'],
+  ['acts','Activity ideas – one per line, like: Name: what students do','lines'],['speak','Speaking activity','area'],['sp','Speaking-day prompt','text'],
+  ['rubric','Speaking rubric – one per line: criterion | what you look for','pairs'],['review','Review game','area'],['task','Writing / individual task','area'],
+  ['hw','Homework','area'],['asg','Weekly assignment','area'],['testnotes','Test notes','area'],['flow','Class flow – one per line: step | minutes | what happens','flow']];
+const planVal=(f,v)=>f==='lines'?(v||[]).join('\n'):f==='pairs'?(v||[]).map(x=>x.join(' | ')).join('\n'):f==='flow'?(v||[]).map(x=>x.join(' | ')).join('\n'):(v||'');
+function planParse(f,s){s=String(s||'');const L=s.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(f==='lines')return L;if(f==='pairs')return L.map(x=>{const k=x.indexOf('|');return k<0?[x,'']:[x.slice(0,k).trim(),x.slice(k+1).trim()]});
+  if(f==='flow')return L.map(x=>{const p=x.split('|').map(y=>y.trim());return[p[0]||'',Math.max(0,parseInt(p[1])||0),p.slice(2).join(' | ')]});return s.trim()}
+function openPlanEdit(n){if(EDS.on){closeEditor().then(()=>openPlanEdit(n));return}
+  const P=plan(n),B0=basePlan(n),ov=ED.plans[n]||{};
+  const field=([k,l,f])=>{const ch=ov[k]!==undefined?' <span class="pill o">edited</span>':'';
+    if(f==='vocab')return`<div class="sec"><h3>${l}${ch}</h3><div class="vgrid"><span class="mut sm">Word</span><span class="mut sm">Meaning</span><span class="mut sm">Stress (CAPITALS)</span><span class="mut sm">Example</span>
+      ${Array.from({length:Math.max(6,P.v.length)},(_,i)=>{const w=P.v[i]||['','','',''];return[0,1,2,3].map(j=>`<input class="inp" data-pv="${i}-${j}" value="${esc(w[j]||'')}" aria-label="Word ${i+1} ${['word','meaning','stress','example'][j]}" placeholder="${['word','meaning','dez-ig-NAY-shun','Example sentence'][j]}">`).join('')}).join('')}</div></div>`;
+    const v=planVal(f,P[k]);return`<div class="sec"><h3><label for="pf-${k}">${l}</label>${ch}</h3>${f==='text'?`<input class="inp" id="pf-${k}" data-pf="${k}" value="${esc(v)}">`:`<textarea class="inp" id="pf-${k}" data-pf="${k}" rows="${f==='area'?3:Math.min(10,Math.max(3,v.split('\n').length+1))}">${esc(v)}</textarea>`}</div>`};
+  const deckEdited=!!ED.decks[n];
+  $('#drawer').innerHTML=`<div class="dh"><div style="flex:1"><div class="mut sm">Edit lesson plan · Class ${n} · Week ${P.w} · Day ${P.d} · ${KLABEL[P.k]}</div><h2>${esc(P.title)}</h2></div><button class="x" data-close aria-label="Close">×</button></div>
+  <div class="pl" id="planform" data-n="${n}"><p class="mut sm" style="margin-top:0">Changes save when you press Save. ${deckEdited?'<b>This class has manual slide edits</b>, so the slides only change if you choose Regenerate.':'Slides that you have not edited update automatically from this plan.'} The Lesson plans search uses your edits.</p>
+  ${PLANF.map(field).join('')}
+  <div class="row" style="position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line)"><button class="btn pri" data-planact="save">Save plan</button><button class="btn" data-plan="${n}">Cancel</button>
+  ${ED.plans[n]?'<button class="btn warn" data-planact="reset">Reset plan to original</button>':''}<button class="btn" data-planact="regen">Regenerate slides…</button></div></div>`;
+  $('#ovl').classList.add('on');$('#drawer').scrollTop=0;void B0}
+function readPlanForm(n){const f=$('#planform'),B0=basePlan(n),out={};
+  PLANF.forEach(([k,l,t])=>{let v;if(t==='vocab'){const rows=[];for(let i=0;;i++){const c=f.querySelector(`[data-pv="${i}-0"]`);if(!c)break;rows.push([0,1,2,3].map(j=>f.querySelector(`[data-pv="${i}-${j}"]`).value.trim()))}v=rows.filter(r=>r.some(Boolean))}
+    else v=planParse(t,f.querySelector(`[data-pf="${k}"]`).value);
+    const base=t==='vocab'?B0.v.map(x=>[x[0]||'',x[1]||'',x[2]||'',x[3]||'']):B0[k];if(JSON.stringify(v)!==JSON.stringify(base==null?(t==='text'||t==='area'?'':[]):base))out[k]=v});
+  return out}
+async function planAct(a){const f=$('#planform');if(!f)return;const n=+f.dataset.n;
+  if(a==='save'){const o=readPlanForm(n);if(Object.keys(o).length)ED.plans[n]=normPlan(o)||o;else delete ED.plans[n];await saveKey('plan',n);render();
+    if(ED.decks[n]){const r=await dlg({title:'Plan saved',html:'<p>This class has manual slide edits, so its slides did not change.</p><p>Do you want to rebuild the slides from this plan? (This replaces your slide edits – you can keep a copy first.)</p>',buttons:[{label:'Keep my slides',v:'keep'},{label:'Regenerate slides…',cls:'pri',v:'regen'}]});
+      if(r.v==='regen'){await regenSlides(n)}}else toast('Lesson plan saved – the slides now follow it');openPlan(n)}
+  else if(a==='reset'){if(await confirmDlg(`Reset the Class ${n} lesson plan?`,'<p>All your changes to this lesson plan are removed and the original plan comes back.</p>','Reset plan',1)){delete ED.plans[n];await saveKey('plan',n);render();toast('Lesson plan reset');openPlan(n)}}
+  else if(a==='regen'){const o=readPlanForm(n);if(Object.keys(o).length){ED.plans[n]=normPlan(o)||o}else delete ED.plans[n];await saveKey('plan',n);await regenSlides(n);render();openPlan(n)}}
+const planText=n=>{const P=plan(n);return[P.title,P.W.t,P.g,P.rule,P.formula,P.obj,...P.v.flat(),...P.id.flat(),...P.ph.flat(),P.roleplay,...P.acts,P.speak,P.sp,P.review,P.task,P.hw,P.testnotes,...P.ex].join(' ').toLowerCase()};
+function classNotesHTML(n){const c=ED.cnotes[n]||{};const ta=(k,l,ph)=>`<label class="f" for="cn-${k}">${l}</label><textarea class="inp" id="cn-${k}" data-cnote="${k}" data-n="${n}" placeholder="${ph}">${esc(c[k]||'')}</textarea>`;
+  return`<div class="sec"><h3>Class notes (shared by all batches)</h3>${ta('teach','My teaching notes','Tips, timings, what to stress…')}${ta('covered','What I actually covered','What you got through in class…')}${ta('carry','Carry over to the next class','Anything to finish or revise next time…')}<p class="mut sm" style="margin:6px 0 0">Saved when you tap outside the box.</p></div>`}
+function afterRender(){if(view==='settings'){fillBackup();storageInfo()}const b=$('#edbanner');if(b&&edBannerMsg){b.querySelector('span').textContent=edBannerMsg;b.classList.add('on')}}
+async function storageInfo(){const e=$('#stuse');if(!e)return;try{if(navigator.storage&&navigator.storage.estimate){const{usage,quota}=await navigator.storage.estimate();if($('#stuse'))$('#stuse').textContent=`Browser storage used: ${(usage/1048576).toFixed(1)} MB of about ${(quota/1048576/1024).toFixed(1)} GB.${IDBS.ok?'':' (Storage is blocked here – edits last only until you close the page.)'}`}else e.textContent=''}catch(x){e.textContent=''}}
+function editsCard(){const d=Object.keys(ED.decks).length,p=Object.keys(ED.plans).length,c=Object.keys(ED.cnotes).length;
+  return`<div class="card"><h3>Slide &amp; lesson-plan edits</h3><p>${d} class${d===1?'':'es'} with edited slides · ${p} edited lesson plan${p===1?'':'s'} · ${c} class note set${c===1?'':'s'}.</p><p class="mut sm" id="stuse"></p>
+  <div class="row"><button class="btn" data-xall>Export all edits (.json)</button><button class="btn" data-iall>Import edits…</button><button class="btn" data-gc>Remove unused images</button><button class="btn warn" data-wipeed>Delete all edits</button></div></div>`}
+
+/* ---------- hooks into the main app ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-edit],[data-editplan]');if(!t)return;const D=t.dataset;
+  if(D.edit){e.stopPropagation();openEditor(+D.edit,0);return}
+  if(D.editplan){e.stopPropagation();openPlanEdit(+D.editplan);return}
+  if(D.planact){planAct(D.planact);return}
+  if(D.xall!==undefined){exportAll();return}if(D.iall!==undefined){importAll();return}if(D.gc!==undefined){gcImages();return}if(D.wipeed!==undefined){wipeEdits();return}
+  if(t.id==='bkdl'){download(`TVC-backup-${today()}.json`,BK||JSON.stringify(S));return}
+  if(t.id==='edbx'){$('#edbanner').classList.remove('on');edBannerMsg='';return}},true);
+document.addEventListener('change',async e=>{const t=e.target;if(t.dataset&&t.dataset.cnote){const n=+t.dataset.n,c={...(ED.cnotes[n]||{teach:'',covered:'',carry:''})};c[t.dataset.cnote]=t.value.trim();
+  if(c.teach||c.covered||c.carry)ED.cnotes[n]=c;else delete ED.cnotes[n];await saveKey('cnote',n);toast('Class note saved')}});
+document.addEventListener('keydown',e=>{if($('#dlg').classList.contains('on'))return;if(PR.on){presentKey(e);return}if(EDS.on){edKey(e);return}if(e.key==='Escape')closePlan()});
+
+/* ---------- start ---------- */
+wireEditor();wirePresent();
+try{document.fonts&&document.fonts.ready.then(()=>{FITC.clear();if(EDS.on)edAll();if(PR.on)prShow(true)})}catch(e){}
+edLoad();
+window.TVC={getDeck,baseDeck,slideHTML,paint,plan,ED,EDS,PR,kvKeys,FITC};
+
+
 render();
 }
 
 </script>
+<div id="printArea"></div>
 </body>
 </html>
